@@ -1,12 +1,47 @@
-import React, { useState, useEffect, useId, useMemo } from "react";
-import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import React, { useState, useEffect, useId, useMemo, useRef, useCallback } from "react";
+import {
+  motion,
+  AnimatePresence,
+  useReducedMotion,
+  useMotionValue,
+  useSpring,
+  useMotionTemplate,
+  useScroll
+} from "motion/react";
+import {
+  AjusteFino,
+  BlocoConstrucao,
+  CaixaDesenhada,
+  COREOGRAFIA,
+  CopiarColar,
+  EntradaTradicional,
+  Palco,
+  PinturaCard,
+  ProvedorConstrucao,
+  RedimensionarPainel,
+  SoltarNaGrade,
+  Surgir,
+  TituloDigitado,
+  useColunas,
+  useMedia
+} from "./construcao";
+import madeiraBrutaImg from "./assets/madeira-bruta.jpg";
+import madeiraRefinadaImg from "./assets/madeira-refinada.jpg";
+import madeiraLisaImg from "./assets/madeira-lisa.jpg";
+import essenciaFreijoImg from "./assets/essencia-freijo.jpg";
+import essenciaNogueiraImg from "./assets/essencia-nogueira.jpg";
+
+// Curvas e molas compartilhadas
+const EASE_OUT = [0.23, 1, 0.32, 1] as const;
+const SPRING_SNAPPY = { type: "spring" as const, stiffness: 450, damping: 32 };
+const SPRING_MODAL = { type: "spring" as const, duration: 0.35, bounce: 0.1 };
 
 // Tipos e modelos de dados
 
 export interface ProjetoItem {
   id: string;
   titulo: string;
-  categoria: "mesas" | "aparadores" | "poltronas" | "autorais";
+  categoria: "cozinhas" | "dormitorios" | "mesas" | "aparadores" | "poltronas" | "autorais";
   categoriaNome: string;
   ano: number;
   madeiraPrincipal: string;
@@ -48,20 +83,71 @@ export const CONTATO_ATELIE = {
 
 // Hook: detecta se o dispositivo suporta hover real (pointer fine)
 function useCanHover(): boolean {
-  const [canHover, setCanHover] = useState(false);
-  useEffect(() => {
-    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
-    setCanHover(mq.matches);
-    const handler = (e: MediaQueryListEvent) => setCanHover(e.matches);
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, []);
-  return canHover;
+  return useMedia("(hover: hover) and (pointer: fine)");
 }
 
 // Dados do ateliê
 
 const PROJETOS_FERRERLIM: ProjetoItem[] = [
+  {
+    id: "cozinha-planejada-grafite",
+    titulo: "Cozinha Planejada Grafite",
+    categoria: "cozinhas",
+    categoriaNome: "Cozinhas Planejadas",
+    ano: 2026,
+    madeiraPrincipal: "MDF Laqueado Fosco & MDF Ultra Resistente à Umidade",
+    tipoEncaixe: "Corte CNC, Cavilhas & Minifix Ocultos",
+    acabamento: "Laca PU Fosca Grafite com Bordas em Fita de 2 mm",
+    dimensoes: "Ambiente em L com 6,2 m lineares",
+    tempoProducao: "5 semanas entre projeto 3D, produção e montagem",
+    descricaoCurta: "Armários em MDF laqueado grafite, nichos com prateleiras abertas e caixaria em MDF resistente à umidade na área da pia.",
+    descricaoCompleta: "Projetada a partir de medição técnica no local e apresentação em 3D antes da produção. A caixaria sob a pia usa MDF resistente à umidade, as frentes recebem laca PU fosca aplicada em cabine e todas as bordas são seladas com fita de 2 mm. Dobradiças e corrediças com amortecimento garantem fechamento suave por muitos anos de uso diário.",
+    imagemCapa: "https://images.unsplash.com/photo-1600489000022-c2086d79f9d4?auto=format&fit=crop&w=1600&q=85",
+    fotosAdicionais: [
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=1200&q=80"
+    ],
+    detalheArtesanal: "Frentes usinadas com puxador cava integrado, sem ferragens aparentes.",
+    destaque: true
+  },
+  {
+    id: "guarda-roupa-lamina-freijo",
+    titulo: "Guarda-Roupa em Lâmina de Freijó",
+    categoria: "dormitorios",
+    categoriaNome: "Dormitórios & Closets",
+    ano: 2026,
+    madeiraPrincipal: "MDF com Lâmina Natural de Freijó",
+    tipoEncaixe: "Caixaria em MDF 18 mm com Fundo Encaixado",
+    acabamento: "Verniz PU Acetinado sobre Lâmina Natural",
+    dimensoes: "280 × 60 × 260 cm (portas de abrir)",
+    tempoProducao: "4 semanas entre projeto 3D, produção e montagem",
+    descricaoCurta: "Portas altas em MDF revestido com lâmina natural de freijó, veios casados de ponta a ponta e interior com gaveteiro e cabideiros.",
+    descricaoCompleta: "Une o visual da madeira natural à estabilidade do MDF: as portas de 2,6 m não empenam e mantêm os veios contínuos entre as folhas. O interior foi projetado para a rotina do cliente, com gaveteiro, maleiro, sapateira e iluminação em LED acionada pela abertura das portas.",
+    imagemCapa: "https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=1600&q=85",
+    fotosAdicionais: [],
+    detalheArtesanal: "Lâminas selecionadas em sequência para que os veios continuem de uma porta para a outra.",
+    destaque: true
+  },
+  {
+    id: "dormitorio-casal-off-white",
+    titulo: "Dormitório Casal Off-White",
+    categoria: "dormitorios",
+    categoriaNome: "Dormitórios & Closets",
+    ano: 2025,
+    madeiraPrincipal: "MDF BP Off-White Texturizado",
+    tipoEncaixe: "Montagem com Minifix & Cavilhas",
+    acabamento: "Laminado de Baixa Pressão Texturizado",
+    dimensoes: "Cabeceira 320 cm com criados integrados",
+    tempoProducao: "3 semanas entre projeto 3D, produção e montagem",
+    descricaoCurta: "Cabeceira painelada com criados-mudos suspensos e iluminação indireta, tudo em MDF BP de alta resistência a riscos.",
+    descricaoCompleta: "Uma solução completa e de ótimo custo-benefício: o MDF BP texturizado é resistente a riscos e manchas e dispensa manutenção. A cabeceira painelada integra os criados-mudos suspensos, tomadas, carregadores USB e fita de LED com acionamento por toque.",
+    imagemCapa: "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1600&q=85",
+    fotosAdicionais: [
+      "https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=1200&q=80"
+    ],
+    detalheArtesanal: "Cortes em CNC com precisão de décimos de milímetro e bordas coladas a quente.",
+    destaque: false
+  },
   {
     id: "mesa-cumaru-raiz",
     titulo: "Mesa de Jantar Cumaru Raiz",
@@ -72,7 +158,7 @@ const PROJETOS_FERRERLIM: ProjetoItem[] = [
     tipoEncaixe: "Gravata Borboleta em Roxinho & Respigado Cego",
     acabamento: "Óleo Mineral Puro e Cera de Abelha Bruta",
     dimensoes: "280 × 110 × 76 cm (10 a 12 lugares)",
-    tempoProducao: "6 semanas de marcenaria autoral",
+    tempoProducao: "6 semanas de marcenaria",
     descricaoCurta: "Prancha única com bordas orgânicas preservadas, marchetaria em gravatas borboleta e pés estruturais respigados à mão.",
     descricaoCompleta: "Confeccionada a partir de uma prancha inteiriça de Cumaru com secagem natural em estufa controlada por 24 meses. As aberturas orgânicas da tora foram estabilizadas com gravatas borboleta executadas em Roxinho maciço, criando um contraste visual nobre. A fixação da base à prancha é feita através de chavetas de expansão que respeitam a respiração natural da madeira ao longo das estações.",
     imagemCapa: "https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1600&q=85",
@@ -93,7 +179,7 @@ const PROJETOS_FERRERLIM: ProjetoItem[] = [
     tipoEncaixe: "Meia-Madeira Chanfrada & Cavilhas Ocultas",
     acabamento: "Seladora Natural Fosca Acetinada",
     dimensoes: "210 × 48 × 78 cm",
-    tempoProducao: "4 semanas de marcenaria autoral",
+    tempoProducao: "4 semanas de marcenaria",
     descricaoCurta: "Frentes com ripas chanfradas à plaina e portas corrediças tramadas em palha natural sextavada sobre trilho de madeira.",
     descricaoCompleta: "Homenagem ao melhor do modernismo brasileiro dos anos 1950 e 1960. O freijó claro recebe tratamento com seladora ecológica de baixo impacto que mantém a tonalidade mel dourada. O fechamento em palhinha indiana sextavada garante a ventilação passiva para equipamentos eletrônicos ou acervos sem comprometer a estética delicada.",
     imagemCapa: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1600&q=85",
@@ -113,7 +199,7 @@ const PROJETOS_FERRERLIM: ProjetoItem[] = [
     tipoEncaixe: "Encaixes Mortise-and-Tenon Esculpidos",
     acabamento: "Polimento Manual com Óleo de Tungue Puro",
     dimensoes: "84 × 78 × 73 cm",
-    tempoProducao: "5 semanas de marcenaria autoral",
+    tempoProducao: "5 semanas de marcenaria",
     descricaoCurta: "Estrutura curva esculpida à mão em nogueira maciça, com assento anatômico suspenso em couro de curtimento vegetal.",
     descricaoCompleta: "Cada braço e travessa desta poltrona nasce de blocos maciços desbastados manualmente com goivas e plainas japonesas Kanna. O couro soleta legítimo de 3.5mm é costurado com pesponto náutico manual e ganha pátina natural com o uso, moldando-se com perfeição ao corpo com o passar das décadas.",
     imagemCapa: "https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=1600&q=85",
@@ -134,7 +220,7 @@ const PROJETOS_FERRERLIM: ProjetoItem[] = [
     tipoEncaixe: "Cauda-de-Andorinha Manual & Cunha Francesa",
     acabamento: "Cera Microcristalina Atóxica",
     dimensoes: "240 × 44 × 42 cm",
-    tempoProducao: "4 semanas de marcenaria autoral",
+    tempoProducao: "4 semanas de marcenaria",
     descricaoCurta: "Sistema de fixação invisível por cunha francesa com gavetas frontais em junta rabo-de-andorinha aparente.",
     descricaoCompleta: "Projetado para interiores contemporâneos de arquitetura limpa. A estrutura flutuante é ancorada com precisão milimétrica através de barramento chanfrado maciço. As gavetas internas deslizam sobre corrediças ocultas com amortecimento de fechamento suave, unindo a precisão da mecânica moderna ao primor da marcenaria clássica.",
     imagemCapa: "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=1600&q=85",
@@ -170,7 +256,7 @@ const PROJETOS_FERRERLIM: ProjetoItem[] = [
     tipoEncaixe: "Respigado Oculto e Alma Interna de Nogueira",
     acabamento: "Óleo Escandinavo Natural Puro",
     dimensoes: "160 × 40 × 45 cm",
-    tempoProducao: "3 semanas de marcenaria autoral",
+    tempoProducao: "3 semanas de marcenaria",
     descricaoCurta: "Assento côncavo anatômico esculpido à mão em bloco contínuo, proporcionando leveza visual e conforto acústico.",
     descricaoCompleta: "Ideal para halls de entrada, galerias e pés de cama. A curvatura do assento foi desenvolvida após estudos ergonômicos minuciosos para dispensar estofamentos sintéticos, mantendo o usuário conectado diretamente à textura da madeira viva.",
     imagemCapa: "https://images.unsplash.com/photo-1506898667547-42e22a46e125?auto=format&fit=crop&w=1600&q=85",
@@ -191,7 +277,7 @@ const MADEIRAS_FERRERLIM: MadeiraEssencia[] = [
     origem: "Manejo Florestal Sustentável (DOF Pará / Mato Grosso)",
     caracteristica: "Veios lineares marcantes, textura suave e estabilidade dimensional incomparável. Excelente resposta a óleos minerais.",
     usoIdeal: "Aparadores, painéis ripados, mesas de centro e mesas de jantar refinadas.",
-    foto: "https://images.unsplash.com/photo-1546484396-fb3fc6f95f98?auto=format&fit=crop&w=800&q=80"
+    foto: essenciaFreijoImg
   },
   {
     id: "cumaru",
@@ -203,7 +289,7 @@ const MADEIRAS_FERRERLIM: MadeiraEssencia[] = [
     origem: "Manejo Florestal Certificado FSC / Ibama",
     caracteristica: "Densidade excepcional, extrema resistência a impactos e umidade. Exala perfume adocicado característico de cumarina.",
     usoIdeal: "Mesas de jantar de grande porte, tampos em prancha inteiriça e bancos estruturais.",
-    foto: "https://images.unsplash.com/photo-1543857778-c4a1a3e0b2eb?auto=format&fit=crop&w=800&q=80"
+    foto: madeiraRefinadaImg
   },
   {
     id: "nogueira",
@@ -215,7 +301,7 @@ const MADEIRAS_FERRERLIM: MadeiraEssencia[] = [
     origem: "Florestas Temperadas de Manejo Controlado",
     caracteristica: "A rainha da marcenaria fina internacional. Desenhos de grã exuberantes e toque macio único.",
     usoIdeal: "Poltronas escultóricas, detalhes de marchetaria, escrivaninhas e gaveteiros nobres.",
-    foto: "https://images.unsplash.com/photo-1517646287270-a5a9ca602e5c?auto=format&fit=crop&w=800&q=80"
+    foto: essenciaNogueiraImg
   },
   {
     id: "peroba-rosa",
@@ -227,7 +313,55 @@ const MADEIRAS_FERRERLIM: MadeiraEssencia[] = [
     origem: "Demolição Sustentável (Casarões Históricos SP/PR)",
     caracteristica: "Totalmente imune a pragas devido ao tempo de cura secular. Cada peça carrega marcas históricas e alma irrepetível.",
     usoIdeal: "Mesas rústicas refinadas, aparadores de destaque, estantes e peças de autor.",
-    foto: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=80"
+    foto: madeiraBrutaImg
+  },
+  {
+    id: "mdf-bp",
+    nome: "MDF BP (Laminado)",
+    nomeCientifico: "Chapa MDF com laminado de baixa pressão",
+    tom: "Branco, cores sólidas, padrões amadeirados e texturizados",
+    dureza: "Alta resistência a riscos (superfície melamínica)",
+    densidade: "≈ 700 kg/m³",
+    origem: "Fabricantes nacionais com madeira de reflorestamento",
+    caracteristica: "Ótimo custo-benefício, fácil de limpar e sem manutenção. Dezenas de cores e padrões que imitam madeira.",
+    usoIdeal: "Cozinhas, guarda-roupas, closets, home office, lavanderias e interiores de armários.",
+    foto: "https://images.unsplash.com/photo-1556911220-bff31c812dba?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: "mdf-laqueado",
+    nome: "MDF Laqueado",
+    nomeCientifico: "Chapa MDF com pintura em laca PU",
+    tom: "Qualquer cor, fosco, acetinado ou alto brilho",
+    dureza: "Média (superfície pintada)",
+    densidade: "≈ 700 kg/m³",
+    origem: "MDF de reflorestamento com pintura em cabine",
+    caracteristica: "Acabamento contínuo e sofisticado, permite usinar frentes com puxador cava e cantos arredondados.",
+    usoIdeal: "Frentes de cozinha, painéis de TV, cabeceiras e móveis de destaque.",
+    foto: "https://images.unsplash.com/photo-1600489000022-c2086d79f9d4?auto=format&fit=crop&w=900&q=80"
+  },
+  {
+    id: "mdf-lamina-natural",
+    nome: "MDF Lâmina Natural",
+    nomeCientifico: "Chapa MDF revestida com lâmina de madeira",
+    tom: "Freijó, carvalho, nogueira, cerejeira e outras",
+    dureza: "Média (protegida por verniz PU)",
+    densidade: "≈ 700 kg/m³",
+    origem: "Lâminas de madeira certificada sobre MDF de reflorestamento",
+    caracteristica: "Visual e toque de madeira de verdade com a estabilidade do MDF: portas grandes que não empenam.",
+    usoIdeal: "Guarda-roupas, painéis ripados, portas altas e marcenaria de alto padrão.",
+    foto: madeiraLisaImg
+  },
+  {
+    id: "mdf-ultra",
+    nome: "MDF Resistente à Umidade",
+    nomeCientifico: "Chapa MDF RU (Ultra)",
+    tom: "Miolo verde, revestido em BP ou laca",
+    dureza: "Alta (tratamento contra umidade)",
+    densidade: "≈ 750 kg/m³",
+    origem: "Fabricantes nacionais com madeira de reflorestamento",
+    caracteristica: "Recebe resinas especiais que reduzem o inchamento com água e vapor. A escolha certa para áreas molhadas.",
+    usoIdeal: "Gabinetes de banheiro, caixaria sob a pia, lavanderias e áreas gourmet.",
+    foto: "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
   }
 ];
 
@@ -266,10 +400,19 @@ function LogoFerrerlim({ className = "w-8 h-8" }: { className?: string }) {
   );
 }
 
-function IconCheck({ className = "w-4 h-4" }: { className?: string }) {
+function IconCheck({ className = "w-4 h-4", draw = false }: { className?: string; draw?: boolean }) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M4 10l4 4L16 6" />
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+      {draw ? (
+        <motion.path
+          d="M4 10l4 4L16 6"
+          initial={{ pathLength: 0, opacity: 0 }}
+          animate={{ pathLength: 1, opacity: 1 }}
+          transition={{ duration: 0.4, delay: 0.1, ease: EASE_OUT }}
+        />
+      ) : (
+        <path d="M4 10l4 4L16 6" />
+      )}
     </svg>
   );
 }
@@ -298,15 +441,6 @@ function IconWhatsApp({ className = "w-5 h-5" }: { className?: string }) {
   );
 }
 
-function IconRuler({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <path d="M21.3 8.7L15.3 2.7c-.8-.8-2-.8-2.8 0L2.7 12.5c-.8.8-.8 2 0 2.8l6 6c.8.8 2 .8 2.8 0L21.3 11.5c.8-.8.8-2 0-2.8z" />
-      <path d="M6.5 16.5l2-2M9.5 13.5l2-2M12.5 10.5l2-2M15.5 7.5l2-2" />
-    </svg>
-  );
-}
-
 function IconShield({ className = "w-4 h-4" }: { className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
@@ -316,16 +450,7 @@ function IconShield({ className = "w-4 h-4" }: { className?: string }) {
   );
 }
 
-function IconCompass({ className = "w-4 h-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className={className}>
-      <circle cx="12" cy="12" r="10" />
-      <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-    </svg>
-  );
-}
-
-// Componente para entradas com scroll (whileInView)
+// Componente para entradas únicas com scroll (whileInView)
 function FadeInSection({
   children,
   className = "",
@@ -339,10 +464,10 @@ function FadeInSection({
 }) {
   return (
     <motion.div
-      initial={reduced ? false : { opacity: 0, y: 20 }}
+      initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 0.5, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: 0.45, delay, ease: EASE_OUT }}
       className={className}
     >
       {children}
@@ -350,7 +475,305 @@ function FadeInSection({
   );
 }
 
-// Componente principal
+// Card de Essência com micro-inclinação 3D e brilho especular sob ponteiro fino
+function MadeiraCard({
+  mad,
+  canHover,
+  reduced,
+  onSelect
+}: {
+  mad: MadeiraEssencia;
+  canHover: boolean;
+  reduced: boolean;
+  onSelect: (mad: MadeiraEssencia) => void;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const pointerActive = canHover && !reduced;
+
+  const targetRx = useMotionValue(0);
+  const targetRy = useMotionValue(0);
+  const rotX = useSpring(targetRx, { stiffness: 320, damping: 28 });
+  const rotY = useSpring(targetRy, { stiffness: 320, damping: 28 });
+
+  const sheenX = useMotionValue(50);
+  const sheenY = useMotionValue(50);
+  const sheenOpacity = useMotionValue(0);
+  const sheenBackground = useMotionTemplate`radial-gradient(240px circle at ${sheenX}% ${sheenY}%, rgba(251, 191, 36, 0.10), transparent 70%)`;
+
+  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (!pointerActive || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    targetRx.set((py - 0.5) * -5);
+    targetRy.set((px - 0.5) * 5);
+    sheenX.set(px * 100);
+    sheenY.set(py * 100);
+    sheenOpacity.set(1);
+  }, [pointerActive, targetRx, targetRy, sheenX, sheenY, sheenOpacity]);
+
+  const handleMouseLeave = useCallback(() => {
+    targetRx.set(0);
+    targetRy.set(0);
+    sheenOpacity.set(0);
+  }, [targetRx, targetRy, sheenOpacity]);
+
+  return (
+    <motion.div
+      ref={cardRef}
+      whileTap={{ scale: 0.985 }}
+      transition={SPRING_SNAPPY}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      onClick={() => onSelect(mad)}
+      style={pointerActive ? { rotateX: rotX, rotateY: rotY, transformPerspective: 900 } : undefined}
+      className="group relative cursor-pointer bg-[#14120f]/80 rounded-2xl overflow-hidden border border-white/[0.08] hover:border-amber-500/40 transition-[border-color] duration-200 p-5 flex flex-col justify-between"
+    >
+      {pointerActive && (
+        <motion.div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-200"
+          style={{ background: sheenBackground, opacity: sheenOpacity }}
+        />
+      )}
+
+      <div className="relative z-0">
+        <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-stone-950">
+          <img
+            src={mad.foto}
+            alt={mad.nome}
+            loading="lazy"
+            className="w-full h-full object-cover hover-card-zoom transition-transform duration-350 ease-out will-change-transform"
+          />
+        </div>
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="font-serif font-bold text-lg text-stone-100 group-hover:text-amber-400 transition-colors duration-200">
+            {mad.nome}
+          </h3>
+          <span className="text-[10px] font-mono text-amber-400">
+            {mad.densidade}
+          </span>
+        </div>
+        <span className="text-xs font-mono text-stone-400 italic block">
+          {mad.nomeCientifico}
+        </span>
+        <p className="text-xs text-stone-300 mt-2.5 leading-relaxed line-clamp-3">
+          {mad.caracteristica}
+        </p>
+      </div>
+
+      <div className="relative z-0 pt-4 border-t border-white/[0.06] mt-4 flex items-center justify-between">
+        <span className="text-[10px] font-mono text-stone-400 uppercase">
+          Dureza: {mad.dureza.split("(")[0]}
+        </span>
+        <span className="text-xs text-amber-400 font-medium flex items-center gap-1">
+          Ver detalhes <span className="transition-transform duration-200 group-hover:translate-x-0.5">&rarr;</span>
+        </span>
+      </div>
+    </motion.div>
+  );
+}
+
+// Efeito reveal no Hero: madeira bruta revela madeira lisa (lixada) sob o cursor
+const REVEAL_RADIUS_PX = 56;
+
+function RefinedWoodLayer() {
+  return (
+    <img
+      src={madeiraLisaImg}
+      alt="Superfície de madeira nobre lixada e polida, lisa e uniforme"
+      className="absolute inset-0 w-full h-full object-cover"
+      draggable={false}
+    />
+  );
+}
+
+function HeroRevealImage({ canHover, reduced }: { canHover: boolean; reduced: boolean }) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isHovering, setIsHovering] = useState(false);
+  const [tapRevealed, setTapRevealed] = useState(false);
+  const [tapOrigin, setTapOrigin] = useState({ x: 50, y: 50 });
+
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const lastPointRef = useRef<{ x: number; y: number } | null>(null);
+
+  const useSpotlight = canHover && !reduced;
+
+  // Desenha a madeira bruta no canvas (equivalente a object-cover); o cursor "apaga" e o apagado permanece
+  useEffect(() => {
+    if (!useSpotlight) return;
+    const canvas = canvasRef.current;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
+    const img = new Image();
+    img.src = madeiraBrutaImg;
+
+    const paint = () => {
+      if (!img.complete || !img.naturalWidth) return;
+      const { width, height } = container.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const scale = Math.max(width / img.naturalWidth, height / img.naturalHeight);
+      const w = img.naturalWidth * scale;
+      const h = img.naturalHeight * scale;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.drawImage(img, (width - w) / 2, (height - h) / 2, w, h);
+    };
+
+    img.onload = paint;
+    paint();
+    // Redimensionar repinta (e reinicia o reveal) para não distorcer a imagem
+    const ro = new ResizeObserver(paint);
+    ro.observe(container);
+    return () => ro.disconnect();
+  }, [useSpotlight]);
+
+  const eraseAt = useCallback((clientX: number, clientY: number) => {
+    const canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!canvas || !ctx) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+    const last = lastPointRef.current ?? { x, y };
+    ctx.globalCompositeOperation = "destination-out";
+    // Traço contínuo entre os pontos para não deixar falhas em movimentos rápidos
+    ctx.lineCap = "round";
+    ctx.lineWidth = REVEAL_RADIUS_PX * 2;
+    ctx.beginPath();
+    ctx.moveTo(last.x, last.y);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    lastPointRef.current = { x, y };
+  }, []);
+
+  const handlePointerEnter = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!useSpotlight) return;
+    lastPointRef.current = null;
+    eraseAt(e.clientX, e.clientY);
+    setIsHovering(true);
+  }, [useSpotlight, eraseAt]);
+
+  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
+    if (!useSpotlight) return;
+    eraseAt(e.clientX, e.clientY);
+  }, [useSpotlight, eraseAt]);
+
+  const handlePointerLeave = useCallback(() => {
+    lastPointRef.current = null;
+  }, []);
+
+  const toggleTap = useCallback((clientX?: number, clientY?: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    if (rect && clientX !== undefined && clientY !== undefined) {
+      setTapOrigin({
+        x: ((clientX - rect.left) / rect.width) * 100,
+        y: ((clientY - rect.top) / rect.height) * 100
+      });
+    }
+    setTapRevealed((v) => !v);
+  }, []);
+
+  // Toque: madeira bruta "se recolhe" em círculo a partir do ponto tocado (clip-path, GPU)
+  const tapLayerStyle: React.CSSProperties = reduced
+    ? { opacity: tapRevealed ? 0 : 1, transition: "opacity 300ms ease" }
+    : {
+      clipPath: `circle(${tapRevealed ? "0%" : "150%"} at ${tapOrigin.x}% ${tapOrigin.y}%)`,
+      transition: "clip-path 700ms var(--ease-out)"
+    };
+
+  const revealed = useSpotlight ? isHovering : tapRevealed;
+
+  return (
+    <div
+      ref={containerRef}
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+      onClick={!useSpotlight ? (e) => toggleTap(e.clientX, e.clientY) : undefined}
+      className={`relative aspect-[4/5] rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl shadow-black/80 select-none ${useSpotlight ? "cursor-default" : "cursor-pointer"
+        }`}
+    >
+      <RefinedWoodLayer />
+
+      {/* Camada superior: madeira bruta; no desktop é um canvas que o cursor vai apagando */}
+      {useSpotlight ? (
+        <canvas
+          ref={canvasRef}
+          role="img"
+          aria-label="Prancha de madeira bruta natural antes do beneficiamento manual"
+          className="absolute inset-0 w-full h-full"
+        />
+      ) : (
+        <div className="absolute inset-0" style={tapLayerStyle}>
+          <img
+            src={madeiraBrutaImg}
+            alt="Prancha de madeira bruta natural antes do beneficiamento manual"
+            className="w-full h-full object-cover"
+            draggable={false}
+          />
+        </div>
+      )}
+
+      {/* Gradiente inferior para legibilidade */}
+      <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c0a] via-transparent to-transparent opacity-80 pointer-events-none" />
+
+      {/* Orientação de interação discreta */}
+      {useSpotlight ? (
+        <div
+          className={`absolute top-5 left-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono bg-[#0d0c0a]/80 backdrop-blur-md text-amber-300 border border-amber-500/25 pointer-events-none transition-[opacity,transform] duration-300 ease-[var(--ease-out)] ${isHovering ? "opacity-0 -translate-y-1" : "opacity-100 translate-y-0"
+            }`}
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          Madeira bruta &bull; Passe o cursor para revelar o acabamento
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            toggleTap();
+          }}
+          className="absolute top-5 left-5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md text-amber-300 border border-amber-500/30 active:scale-[0.97] transition-transform duration-150"
+        >
+          <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
+          {tapRevealed ? "Ver madeira bruta" : "Toque para revelar acabamento"}
+        </button>
+      )}
+
+      {/* Tag Flutuante do Ateliê */}
+      <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-[#161411]/88 backdrop-blur-md border border-white/[0.1] shadow-xl pointer-events-none">
+        <div className="flex items-center justify-between mb-1">
+          <span className="relative h-4 flex-1 overflow-hidden text-[10px] font-mono uppercase tracking-widest text-amber-400 font-semibold">
+            <AnimatePresence initial={false} mode="popLayout">
+              <motion.span
+                key={revealed ? "ref" : "bruta"}
+                className="absolute left-0 top-0"
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(2px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, filter: "blur(2px)" }}
+                transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
+              >
+                {revealed ? "Acabamento Acetinado" : "Matéria-Prima Bruta"}
+              </motion.span>
+            </AnimatePresence>
+          </span>
+          <span className="text-[10px] font-mono text-stone-400">DOF 2026</span>
+        </div>
+        <p className="font-serif font-bold text-stone-100 text-base">
+          Da Tora ao Móvel de Autor
+        </p>
+        <p className="text-xs text-stone-400 mt-1">
+          Plaina manual &bull; Óleo de tungue &bull; Cera de abelha pura
+        </p>
+      </div>
+    </div>
+  );
+}
 
 export default function App() {
   const [categoriaAtiva, setCategoriaAtiva] = useState<string>("todas");
@@ -361,10 +784,10 @@ export default function App() {
   const [madeiraDetalhe, setMadeiraDetalhe] = useState<MadeiraEssencia | null>(null);
 
   // Estados do Simulador de Projeto Sob Medida
-  const [simTipo, setSimTipo] = useState<string>("Mesa de Jantar");
-  const [simMadeira, setSimMadeira] = useState<string>("Freijó Brasileiro");
-  const [simDimensao, setSimDimensao] = useState<string>("240 × 100 cm (8 lugares)");
-  const [simAcabamento, setSimAcabamento] = useState<string>("Óleo Acetinado & Cera de Abelha");
+  const [simTipo, setSimTipo] = useState<string>("Cozinha Planejada");
+  const [simMadeira, setSimMadeira] = useState<string>("MDF Laqueado");
+  const [simDimensao, setSimDimensao] = useState<string>("Ambiente médio (2 a 4 m lineares)");
+  const [simAcabamento, setSimAcabamento] = useState<string>("Laca PU Fosca ou Brilho");
 
   // Estados do Formulário de Contato / Orçamento
   const [formNome, setFormNome] = useState("");
@@ -376,17 +799,32 @@ export default function App() {
   const formId = useId();
   const canHover = useCanHover();
   const prefersReduced = useReducedMotion();
+  const reduced = !!prefersReduced;
 
-  // Variantes de animação condicionais (reduced motion desliga transforms, mantém opacity)
-  const heroTextVariants = useMemo(() => ({
-    hidden: prefersReduced ? { opacity: 0 } : { opacity: 0, y: 24 },
+  const { scrollYProgress } = useScroll();
+  const smoothProgress = useSpring(scrollYProgress, { stiffness: 280, damping: 32, restDelta: 0.001 });
+  const progressTransform = useMotionTemplate`scaleX(${reduced ? scrollYProgress : smoothProgress})`;
+
+  // Variantes coreografadas por hierarquia (Lead, Support, Decoration)
+  const heroTitleVariants = useMemo(() => ({
+    hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 16 },
     visible: { opacity: 1, y: 0 }
-  }), [prefersReduced]);
+  }), [reduced]);
+
+  const heroSubtitleVariants = useMemo(() => ({
+    hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0 }
+  }), [reduced]);
+
+  const heroCtaVariants = useMemo(() => ({
+    hidden: reduced ? { opacity: 0 } : { opacity: 0, y: 8 },
+    visible: { opacity: 1, y: 0 }
+  }), [reduced]);
 
   const heroImageVariants = useMemo(() => ({
-    hidden: prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 },
+    hidden: reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 },
     visible: { opacity: 1, scale: 1 }
-  }), [prefersReduced]);
+  }), [reduced]);
 
   // Scroll detection para o header de vidro fosco
   useEffect(() => {
@@ -422,12 +860,21 @@ export default function App() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Sincroniza foto do modal com a capa ao selecionar projeto
-  useEffect(() => {
-    if (projetoSelecionado) {
-      setFotoModalAtiva(projetoSelecionado.imagemCapa);
-    }
-  }, [projetoSelecionado]);
+  // Abre o modal já com a capa como foto ativa
+  const abrirProjeto = (projeto: ProjetoItem) => {
+    setFotoModalAtiva(projeto.imagemCapa);
+    setProjetoSelecionado(projeto);
+  };
+
+  // Colunas reais das grades (mesmos breakpoints do JSX), usadas pela coreografia
+  const colunasProjetos = useColunas(
+    { query: "(min-width: 768px)", colunas: 2 },
+    { query: "(min-width: 1024px)", colunas: 3 }
+  );
+  const colunasMateriais = useColunas(
+    { query: "(min-width: 640px)", colunas: 2 },
+    { query: "(min-width: 1024px)", colunas: 4 }
+  );
 
   // Filtragem de projetos
   const projetosFiltrados = PROJETOS_FERRERLIM.filter((p) =>
@@ -449,47 +896,66 @@ export default function App() {
   };
 
   const preencherComProjeto = (projeto: ProjetoItem) => {
-    setSimTipo(projeto.categoriaNome);
-    setSimMadeira(projeto.madeiraPrincipal.split(" ")[0] || "Freijó Brasileiro");
-    setSimDimensao(projeto.dimensoes);
+    const tipoPorCategoria: Record<ProjetoItem["categoria"], string> = {
+      cozinhas: "Cozinha Planejada",
+      dormitorios: "Dormitório / Closet",
+      mesas: "Mesa de Jantar",
+      aparadores: "Painel / Rack de TV",
+      poltronas: "Cadeira / Poltrona",
+      autorais: "Peça Autoral"
+    };
+    setSimTipo(tipoPorCategoria[projeto.categoria]);
+    const principal = projeto.madeiraPrincipal.toLowerCase();
+    // Projeto em MDF casa com o material MDF citado; madeira maciça casa pela primeira palavra (ex.: "Cumaru")
+    const material = principal.startsWith("mdf")
+      ? MADEIRAS_FERRERLIM.find((m) => m.nome.startsWith("MDF") && principal.includes(m.nome.replace(/\s*\(.*\)/, "").toLowerCase().replace("mdf ", "")))
+      : MADEIRAS_FERRERLIM.find((m) => !m.nome.startsWith("MDF") && principal.includes((m.nome.split(" ")[0] ?? "").toLowerCase()));
+    if (material) setSimMadeira(material.nome);
     setProjetoSelecionado(null);
     const element = document.getElementById("simulador");
     element?.scrollIntoView({ behavior: "smooth" });
   };
 
-  // Props de hover condicionais (só aplica em dispositivos com pointer fine)
-  const hoverScale = canHover ? { scale: 1.02 } : {};
-  const hoverScaleSmall = canHover ? { scale: 1.04 } : {};
+  // Hover condicional para dispositivos com ponteiro fino
+  const hoverScale = canHover && !reduced ? { scale: 1.02 } : undefined;
 
   return (
+    <ProvedorConstrucao>
     <div className="min-h-dvh bg-[#0d0c0a] text-[#f5f1eb] font-sans antialiased selection:bg-amber-600/30 selection:text-amber-200">
       {/* Header */}
       <header
-        className={`fixed top-0 left-0 w-full z-40 transition-[background-color,border-color,padding,box-shadow] duration-300 ease-out ${scrolled
-            ? "bg-[#0d0c0a]/85 backdrop-blur-xl border-b border-white/[0.07] py-3.5 shadow-2xl shadow-black/40"
-            : "bg-transparent py-6"
+        className={`fixed top-0 left-0 w-full z-40 py-4 border-b transition-[background-color,border-color,box-shadow] duration-250 ease-out ${scrolled
+          ? "bg-[#0d0c0a]/85 backdrop-blur-xl border-white/[0.07] shadow-2xl shadow-black/40"
+          : "bg-transparent border-transparent"
           }`}
       >
+        {/* Indicador sutil de leitura no topo (GPU scaleX) */}
+        <motion.div
+          aria-hidden="true"
+          className="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-amber-500/80 via-amber-400 to-amber-500/60 origin-left pointer-events-none"
+          style={{ transform: progressTransform }}
+        />
+
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           {/* Marca / Logotipo com Microinteração */}
           <a
             href="#inicio"
             className="group flex items-center gap-3.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-xl"
-            aria-label="Ferrerlim Ateliê de Marcenaria Autoral"
+            aria-label="Ferrerlim Móveis Planejados e Sob Medida"
           >
             <motion.div
-              whileHover={canHover ? { rotate: 6 } : undefined}
+              whileHover={canHover && !reduced ? { rotate: 6 } : undefined}
               whileTap={{ scale: 0.95 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              transition={SPRING_SNAPPY}
             >
               <LogoFerrerlim className="w-9 h-9" />
             </motion.div>
             <div className="flex flex-col">
-              <span className="font-serif text-2xl font-bold tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors duration-200">
+              <span className="font-serif text-2xl font-bold tracking-tight text-stone-100 group-hover:text-amber-400 transition-colors duration-150">
                 FERRERLIM
               </span>
               <span className="text-[9px] font-mono uppercase tracking-[0.22em] text-stone-400 -mt-0.5">
-                Ateliê de Madeira Maciça
+                Móveis Planejados & Sob Medida
               </span>
             </div>
           </a>
@@ -497,29 +963,33 @@ export default function App() {
           {/* Navegação Desktop */}
           <nav className="hidden md:flex items-center gap-8 text-sm">
             {[
-              { href: "#obras", label: "Obras Autorais" },
+              { href: "#obras", label: "Projetos" },
               { href: "#oficio", label: "O Ofício" },
-              { href: "#madeiras", label: "Essências Nobres" },
+              { href: "#madeiras", label: "Materiais" },
               { href: "#simulador", label: "Simulador" },
               { href: "#depoimentos", label: "Clientes" }
             ].map((link) => (
               <a
                 key={link.href}
                 href={link.href}
-                className="text-stone-300 hover:text-amber-400 transition-colors duration-200 font-medium py-1"
+                className="group/nav relative text-stone-300 hover:text-amber-400 transition-colors duration-150 font-medium py-1"
               >
                 {link.label}
+                <span
+                  aria-hidden="true"
+                  className="absolute left-0 right-0 -bottom-0.5 h-px bg-amber-400/80 origin-left scale-x-0 group-hover/nav:scale-x-100 transition-transform duration-200 ease-[var(--ease-out)]"
+                />
               </a>
             ))}
 
             <motion.a
               href="#simulador"
-              whileHover={canHover ? { scale: 1.03 } : undefined}
+              whileHover={canHover && !reduced ? { scale: 1.03 } : undefined}
               whileTap={{ scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 400, damping: 22 }}
-              className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-full shadow-lg shadow-amber-500/20 active:shadow-none transition-[background,box-shadow] duration-200"
+              transition={SPRING_SNAPPY}
+              className="px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-stone-950 bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 rounded-full shadow-lg shadow-amber-500/20 active:shadow-none transition-[background,box-shadow] duration-150"
             >
-              Orçamento Autoral
+              Pedir Orçamento
             </motion.a>
           </nav>
 
@@ -531,7 +1001,7 @@ export default function App() {
           >
             <div className="w-5 h-4 flex flex-col justify-between">
               <span
-                className={`h-0.5 w-full bg-current transform transition-transform duration-200 ${menuMobile ? "rotate-45 translate-y-1.5" : ""
+                className={`h-0.5 w-full bg-current transform transition-transform duration-200 ease-out ${menuMobile ? "rotate-45 translate-y-1.5" : ""
                   }`}
               />
               <span
@@ -539,45 +1009,48 @@ export default function App() {
                   }`}
               />
               <span
-                className={`h-0.5 w-full bg-current transform transition-transform duration-200 ${menuMobile ? "-rotate-45 -translate-y-1.5" : ""
+                className={`h-0.5 w-full bg-current transform transition-transform duration-200 ease-out ${menuMobile ? "-rotate-45 -translate-y-1.5" : ""
                   }`}
               />
             </div>
           </button>
         </div>
 
-        {/* Menu Mobile Drawer: clipPath+opacity em vez de height (GPU-only) */}
+        {/* Menu Mobile Drawer */}
         <AnimatePresence>
           {menuMobile && (
             <motion.div
-              initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-              animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
-              exit={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-              transition={{ type: "spring", stiffness: 350, damping: 30 }}
+              initial={reduced ? { opacity: 0 } : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+              animate={reduced ? { opacity: 1 } : { opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+              exit={reduced ? { opacity: 0 } : { opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+              transition={{ duration: 0.25, ease: EASE_OUT }}
               className="md:hidden bg-[#110f0d]/95 backdrop-blur-xl border-b border-stone-800/80 px-6 py-6"
             >
               <div className="flex flex-col gap-4 text-base font-serif">
                 {[
-                  { href: "#obras", label: "Obras Autorais Selecionadas" },
-                  { href: "#oficio", label: "O Ofício & Tradição Ferrerlim" },
-                  { href: "#madeiras", label: "Mostruário de Essências Nobres" },
+                  { href: "#obras", label: "Projetos Realizados" },
+                  { href: "#oficio", label: "Como Trabalhamos" },
+                  { href: "#madeiras", label: "MDF & Madeiras" },
                   { href: "#simulador", label: "Simulador de Projeto Sob Medida" },
                   { href: "#depoimentos", label: "Arquitetos & Colecionadores" }
-                ].map((item) => (
-                  <a
+                ].map((item, i) => (
+                  <motion.a
                     key={item.href}
                     onClick={() => setMenuMobile(false)}
                     href={item.href}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.22, delay: reduced ? 0 : 0.04 + i * 0.035, ease: EASE_OUT }}
                     className="text-stone-300 hover:text-amber-400 py-1 transition-colors"
                   >
                     {item.label}
-                  </a>
+                  </motion.a>
                 ))}
                 <div className="pt-3 border-t border-stone-800/80 flex flex-col gap-3">
                   <a
                     onClick={() => setMenuMobile(false)}
                     href="#simulador"
-                    className="w-full text-center py-3 rounded-xl bg-amber-500 text-stone-950 font-sans font-bold text-sm tracking-wide"
+                    className="w-full text-center py-3 rounded-xl bg-amber-500 text-stone-950 font-sans font-bold text-sm tracking-wide active:scale-[0.98] transition-transform duration-150"
                   >
                     Iniciar Projeto Sob Medida &rarr;
                   </a>
@@ -586,7 +1059,7 @@ export default function App() {
                       setMenuMobile(false);
                       handleWhatsApp();
                     }}
-                    className="w-full py-3 rounded-xl bg-stone-900 border border-stone-700/80 text-emerald-400 font-sans text-xs font-semibold flex items-center justify-center gap-2"
+                    className="w-full py-3 rounded-xl bg-stone-900 border border-stone-700/80 text-emerald-400 font-sans text-xs font-semibold flex items-center justify-center gap-2 active:scale-[0.98] transition-transform duration-150"
                   >
                     <IconWhatsApp className="w-4 h-4" />
                     Atendimento Direto no WhatsApp
@@ -598,7 +1071,7 @@ export default function App() {
         </AnimatePresence>
       </header>
 
-      {/* Hero com entrada coreografada (stagger badge → título → desc → CTAs → stats) */}
+      {/* Hero com entrada coreografada por hierarquia */}
       <section
         id="inicio"
         className="relative min-h-svh flex items-center justify-center pt-32 pb-20 px-6 overflow-hidden"
@@ -607,29 +1080,28 @@ export default function App() {
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-amber-600/10 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center relative z-10">
-          {/* Coluna de Texto com stagger coreografado */}
+          {/* Coluna de Texto */}
           <div className="lg:col-span-7 space-y-7">
-            {/* Badge — lead element, entra primeiro */}
+            {/* Badge (Decoration): apenas fade junto com o título */}
             <motion.div
-              variants={heroTextVariants}
-              initial="hidden"
-              animate="visible"
-              transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, ease: EASE_OUT }}
               className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/25"
             >
               <span className="w-2 h-2 rounded-full bg-amber-400 opacity-80" aria-hidden="true" />
-              <span>Marcenaria Autoral &bull; Madeira Maciça DOF</span>
+              <span>Móveis Planejados &bull; MDF & Madeira Maciça</span>
             </motion.div>
 
-            {/* Título — entra com 70ms de overlap */}
+            {/* Título (Lead): conduz o movimento */}
             <motion.h1
-              variants={heroTextVariants}
+              variants={heroTitleVariants}
               initial="hidden"
               animate="visible"
-              transition={{ duration: 0.55, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.55, ease: EASE_OUT }}
               className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-stone-50 leading-[1.14] tracking-[-0.03em]"
             >
-              Móveis que preservam a alma da tora. Feitos para{" "}
+              Móveis sob medida para cada ambiente. Feitos para{" "}
               <span className="relative inline-block font-serif italic font-normal">
                 <span className="bg-gradient-to-r from-amber-200 via-amber-300 to-amber-500 bg-clip-text text-transparent">
                   atravessar gerações.
@@ -641,64 +1113,63 @@ export default function App() {
               </span>
             </motion.h1>
 
-            {/* Descrição — delay 140ms */}
+            {/* Descrição (Support): deslocamento menor em onda */}
             <motion.p
-              variants={heroTextVariants}
+              variants={heroSubtitleVariants}
               initial="hidden"
               animate="visible"
-              transition={{ duration: 0.5, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.48, delay: reduced ? 0 : 0.07, ease: EASE_OUT }}
               className="text-base sm:text-lg text-stone-300 max-w-xl leading-relaxed font-light"
             >
-              No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, a madeira dita o traço.
-              Trabalhamos com madeiras nobres em secagem natural, marchetaria estrutural clássica e acabamentos
-              respiráveis que respeitam o calor e o perfume orgânico da matéria-prima.
+              No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, fazemos cozinhas, dormitórios,
+              closets, home office, banheiros e peças de destaque. Trabalhamos com MDF de alta qualidade em todos os
+              acabamentos e com madeira maciça, sempre com projeto 3D e montagem pela nossa equipe.
             </motion.p>
 
-            {/* CTAs — delay 210ms */}
+            {/* CTAs (Support) */}
             <motion.div
-              variants={heroTextVariants}
+              variants={heroCtaVariants}
               initial="hidden"
               animate="visible"
-              transition={{ duration: 0.5, delay: 0.21, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.42, delay: reduced ? 0 : 0.13, ease: EASE_OUT }}
               className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-2"
             >
               <motion.a
                 href="#obras"
                 whileHover={hoverScale}
                 whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                className="px-8 py-4 text-center text-sm font-semibold rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 transition-[background,box-shadow] duration-200 shadow-xl shadow-amber-500/15"
+                transition={SPRING_SNAPPY}
+                className="px-8 py-4 text-center text-sm font-semibold rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 transition-[background,box-shadow] duration-150 shadow-xl shadow-amber-500/15"
               >
-                Explorar Obras Autorais
+                Ver Projetos
               </motion.a>
 
               <motion.button
                 onClick={() => handleWhatsApp()}
                 whileHover={hoverScale}
                 whileTap={{ scale: 0.98 }}
-                transition={{ type: "spring", stiffness: 400, damping: 25 }}
-                className="px-8 py-4 text-center text-sm font-semibold rounded-full bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition-[background-color,border-color] duration-200 flex items-center justify-center gap-2.5"
+                transition={SPRING_SNAPPY}
+                className="px-8 py-4 text-center text-sm font-semibold rounded-full bg-stone-900/90 hover:bg-stone-800 text-stone-200 border border-stone-700/80 transition-[background-color,border-color] duration-150 flex items-center justify-center gap-2.5"
               >
                 <IconWhatsApp className="w-4 h-4 text-emerald-400" />
                 Conversar com o Marceneiro
               </motion.button>
             </motion.div>
 
-            {/* Stats — delay 280ms */}
+            {/* Stats (Decoration): fade suave */}
             <motion.div
-              variants={heroTextVariants}
-              initial="hidden"
-              animate="visible"
-              transition={{ duration: 0.5, delay: 0.28, ease: [0.16, 1, 0.3, 1] }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.4, delay: reduced ? 0 : 0.18, ease: EASE_OUT }}
               className="grid grid-cols-2 sm:grid-cols-4 gap-6 pt-8 border-t border-white/[0.08]"
             >
               <div>
                 <span className="block text-2xl font-bold font-serif text-stone-100">100%</span>
-                <span className="text-xs text-stone-400">Madeira Maciça</span>
+                <span className="text-xs text-stone-400">Sob Medida</span>
               </div>
               <div>
-                <span className="block text-2xl font-bold font-serif text-stone-100">Zero</span>
-                <span className="text-xs text-stone-400">MDF ou Aglomerado</span>
+                <span className="block text-2xl font-bold font-serif text-stone-100">MDF</span>
+                <span className="text-xs text-stone-400">& Madeira Maciça</span>
               </div>
               <div>
                 <span className="block text-2xl font-bold font-serif text-stone-100">Vitalícia</span>
@@ -706,67 +1177,53 @@ export default function App() {
               </div>
               <div>
                 <span className="block text-2xl font-bold font-serif text-stone-100">São Paulo</span>
-                <span className="text-xs text-stone-400">Ateliê Autoral</span>
+                <span className="text-xs text-stone-400">Ateliê Próprio</span>
               </div>
             </motion.div>
           </div>
 
-          {/* Coluna da Fotografia — entra em paralelo ao título, não sequencial */}
+          {/* Coluna da Fotografia com efeito Reveal (madeira bruta -> refinada) */}
           <motion.div
             variants={heroImageVariants}
             initial="hidden"
             animate="visible"
-            transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.55, delay: reduced ? 0 : 0.08, ease: EASE_OUT }}
             className="lg:col-span-5 relative"
           >
-            <div className="relative aspect-[4/5] rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl shadow-black/80 group">
-              <img
-                src="https://images.unsplash.com/photo-1577140917170-285929fb55b7?auto=format&fit=crop&w=1200&q=85"
-                alt="Mesa de jantar de madeira maciça Ferrerlim com acabamento acetinado"
-                className="w-full h-full object-cover transition-transform duration-[450ms] ease-out will-change-transform group-hover:[@media(hover:hover)]:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0d0c0a] via-transparent to-transparent opacity-75" />
-
-              {/* Tag Flutuante Translúcida */}
-              <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-[#161411]/85 backdrop-blur-md border border-white/[0.1] shadow-xl">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-semibold">
-                    Obra do Ateliê Ferrerlim
-                  </span>
-                  <span className="text-[10px] font-mono text-stone-400">2026</span>
-                </div>
-                <p className="font-serif font-bold text-stone-100 text-base">
-                  Mesa de Jantar Cumaru Raiz
-                </p>
-                <p className="text-xs text-stone-400 mt-1">
-                  Prancha única &bull; Marchetaria em gravatas de Roxinho &bull; Cera pura
-                </p>
-              </div>
-            </div>
+            <HeroRevealImage canHover={canHover} reduced={reduced} />
           </motion.div>
         </div>
       </section>
 
       {/* Catálogo de obras autorais */}
-      <section id="obras" className="py-28 px-6 max-w-7xl mx-auto border-t border-white/[0.06]">
-        <FadeInSection reduced={!!prefersReduced}>
+      <section id="obras" className="py-28 px-6 max-w-7xl mx-auto border-t border-white/[0.06] overflow-x-clip">
+        {/* Construção: o título é digitado e o resto do cabeçalho surge em seguida */}
+        <BlocoConstrucao livre={COREOGRAFIA.projetos.cabecalho.livre}>
           <div className="max-w-2xl mb-12">
-            <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
-              Portfólio de Obras
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
-              Criações Selecionadas do Ateliê
-            </h2>
-            <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
-              Cada móvel é numerado e acompanhado de certificado de autenticidade da madeira com Documento de Origem Florestal.
-            </p>
+            <Surgir faixa={COREOGRAFIA.projetos.cabecalho.rotulo} deslocamento={0}>
+              <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
+                Portfólio de Projetos
+              </span>
+            </Surgir>
+            <TituloDigitado
+              texto="Projetos Realizados pelo Ateliê"
+              faixa={COREOGRAFIA.projetos.cabecalho.digitacao}
+              cursor={COREOGRAFIA.projetos.cabecalho.cursor}
+              className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]"
+            />
+            <Surgir faixa={COREOGRAFIA.projetos.cabecalho.texto}>
+              <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
+                De cozinhas planejadas em MDF a peças em madeira maciça: cada projeto é desenhado para o espaço e a rotina de quem vai usar.
+              </p>
+            </Surgir>
           </div>
-        </FadeInSection>
 
-        {/* Pílulas de Filtro com layoutId e física de molas */}
-        <div className="flex flex-wrap items-center gap-2.5 mb-12">
+        {/* Pílulas de Filtro com layoutId e física responsiva */}
+        <Surgir faixa={COREOGRAFIA.projetos.cabecalho.filtros} className="flex flex-wrap items-center gap-2.5 mb-12">
           {[
-            { id: "todas", label: "Todas as Obras" },
+            { id: "todas", label: "Todos" },
+            { id: "cozinhas", label: "Cozinhas" },
+            { id: "dormitorios", label: "Dormitórios & Closets" },
             { id: "mesas", label: "Mesas de Jantar" },
             { id: "aparadores", label: "Aparadores & Racks" },
             { id: "poltronas", label: "Cadeiras & Poltronas" },
@@ -777,36 +1234,48 @@ export default function App() {
               <motion.button
                 key={cat.id}
                 onClick={() => setCategoriaAtiva(cat.id)}
-                whileTap={{ scale: 0.96 }}
-                className={`relative px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${ativa ? "text-stone-950 font-bold" : "text-stone-400 hover:text-stone-200 hover:bg-stone-900/40"
+                whileTap={{ scale: 0.97 }}
+                transition={SPRING_SNAPPY}
+                className={`relative px-5 py-2.5 text-xs sm:text-sm font-medium rounded-full transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${ativa ? "text-stone-950 font-bold" : "text-stone-400 hover:text-stone-200 hover:bg-stone-900/40"
                   }`}
               >
                 {ativa && (
                   <motion.div
                     layoutId="pill-active-bg"
                     className="absolute inset-0 bg-gradient-to-r from-amber-400 to-amber-500 rounded-full shadow-md"
-                    transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                    transition={{ type: "spring", stiffness: 500, damping: 35 }}
                   />
                 )}
                 <span className="relative z-10">{cat.label}</span>
               </motion.button>
             );
           })}
-        </div>
+        </Surgir>
+        </BlocoConstrucao>
 
-        {/* Grade de Cards com Layout PopLayout e Stagger */}
-        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <AnimatePresence mode="popLayout">
-            {projetosFiltrados.map((projeto, idx) => (
-              <motion.article
+        {/* Grade de Cards com Layout PopLayout ágil (sem delay em filtros) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {projetosFiltrados.map((projeto, indice) => (
+              <motion.div
                 key={projeto.id}
-                layout
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                layout={!reduced}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
                 animate={{ opacity: 1, scale: 1 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.35, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                onClick={() => setProjetoSelecionado(projeto)}
-                className="group cursor-pointer bg-[#14120f]/80 rounded-2xl overflow-hidden border border-white/[0.08] hover:border-amber-500/50 transition-[border-color,box-shadow] duration-300 hover:shadow-2xl hover:shadow-black/70 flex flex-col justify-between"
+                exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                transition={{ duration: 0.22, ease: EASE_OUT }}
+              >
+              <SoltarNaGrade
+                indice={indice}
+                colunas={colunasProjetos}
+                livre={COREOGRAFIA.projetos.cards.livre}
+                quem={COREOGRAFIA.projetos.cards.quemPorColuna[indice % colunasProjetos] ?? "marceneiro"}
+                dica={indice === 0 ? COREOGRAFIA.projetos.cards.dicaPrimeiro : undefined}
+                className="h-full"
+              >
+              <article
+                onClick={() => abrirProjeto(projeto)}
+                className="group h-full cursor-pointer bg-[#14120f]/80 rounded-2xl overflow-hidden border border-white/[0.08] hover:border-amber-500/50 transition-[border-color,box-shadow] duration-200 hover:shadow-2xl hover:shadow-black/70 flex flex-col justify-between"
               >
                 {/* Imagem do Card */}
                 <div>
@@ -815,9 +1284,9 @@ export default function App() {
                       src={projeto.imagemCapa}
                       alt={projeto.titulo}
                       loading="lazy"
-                      className="w-full h-full object-cover transition-transform duration-[450ms] ease-out will-change-transform group-hover:[@media(hover:hover)]:scale-105"
+                      className="w-full h-full object-cover hover-card-zoom transition-transform duration-350 ease-out will-change-transform"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#14120f] via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-300" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#14120f] via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-200" />
                     <span className="absolute top-3.5 right-3.5 text-[10px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md px-2.5 py-1 rounded-md text-amber-400 border border-white/[0.08]">
                       {projeto.ano}
                     </span>
@@ -828,7 +1297,7 @@ export default function App() {
                     <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 font-semibold block mb-1.5">
                       {projeto.categoriaNome}
                     </span>
-                    <h3 className="text-xl font-serif font-bold text-stone-100 group-hover:text-amber-400 transition-colors duration-200">
+                    <h3 className="text-xl font-serif font-bold text-stone-100 group-hover:text-amber-400 transition-colors duration-150">
                       {projeto.titulo}
                     </h3>
                     <p className="text-stone-400 text-xs sm:text-sm mt-2 line-clamp-2 leading-relaxed">
@@ -842,14 +1311,16 @@ export default function App() {
                   <span className="truncate max-w-[200px] text-stone-300 font-medium">
                     {projeto.madeiraPrincipal.split("&")[0]}
                   </span>
-                  <span className="text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-200">
+                  <span className="text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-200 ease-out">
                     Examinar <IconArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
-              </motion.article>
+              </article>
+              </SoltarNaGrade>
+              </motion.div>
             ))}
           </AnimatePresence>
-        </motion.div>
+        </div>
       </section>
 
       {/* Modal de detalhes da obra */}
@@ -859,35 +1330,43 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md p-4 sm:p-6"
             onClick={() => setProjetoSelecionado(null)}
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0, y: 16 }}
+              initial={reduced ? { opacity: 0 } : { scale: 0.96, opacity: 0, y: 12 }}
               animate={{ scale: 1, opacity: 1, y: 0 }}
-              exit={{ scale: 0.96, opacity: 0, y: 12 }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
+              exit={reduced ? { opacity: 0 } : { scale: 0.96, opacity: 0, y: 8 }}
+              transition={reduced ? { duration: 0.18 } : SPRING_MODAL}
               onClick={(e) => e.stopPropagation()}
-              className="bg-[#151310] border border-white/[0.12] rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto shadow-2xl relative"
+              className="bg-[#151310] border border-white/[0.12] rounded-3xl max-w-4xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl relative"
             >
               {/* Botão Fechar */}
               <button
                 onClick={() => setProjetoSelecionado(null)}
-                className="absolute top-5 right-5 z-20 w-10 h-10 rounded-full bg-[#0d0c0a]/80 backdrop-blur-md text-stone-300 hover:text-white flex items-center justify-center border border-white/[0.1] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                className="absolute top-5 right-5 z-20 w-10 h-10 rounded-full bg-[#0d0c0a]/80 backdrop-blur-md text-stone-300 hover:text-white flex items-center justify-center border border-white/[0.1] transition-[color,transform] duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 aria-label="Fechar detalhes da obra"
               >
                 <IconClose className="w-4 h-4" />
               </button>
 
-              {/* Foto Principal */}
+              {/* Foto Principal com crossfade ao alternar miniaturas */}
               <div className="relative aspect-[16/9] w-full overflow-hidden bg-stone-950 rounded-t-3xl">
-                <img
-                  src={fotoModalAtiva}
-                  alt={projetoSelecionado.titulo}
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#151310] via-transparent to-transparent opacity-50" />
+                {/* Crossfade sobreposto: a foto nova surge sobre a anterior, sem flash escuro */}
+                <AnimatePresence initial={false}>
+                  <motion.img
+                    key={fotoModalAtiva}
+                    src={fotoModalAtiva}
+                    alt={projetoSelecionado.titulo}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0, transition: { duration: 0.2, delay: 0.1 } }}
+                    transition={{ duration: 0.24, ease: EASE_OUT }}
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                </AnimatePresence>
+                <div className="absolute inset-0 bg-gradient-to-t from-[#151310] via-transparent to-transparent opacity-50 pointer-events-none" />
               </div>
 
               {/* Seletor de Miniaturas */}
@@ -897,9 +1376,9 @@ export default function App() {
                     <button
                       key={idx}
                       onClick={() => setFotoModalAtiva(url)}
-                      className={`relative w-16 h-12 rounded-lg overflow-hidden border-2 transition-[border-color,opacity,transform] duration-200 ${fotoModalAtiva === url
-                          ? "border-amber-400 scale-105"
-                          : "border-transparent opacity-60 hover:opacity-100"
+                      className={`relative w-16 h-12 rounded-lg overflow-hidden border-2 transition-[border-color,opacity,transform] duration-150 active:scale-95 ${fotoModalAtiva === url
+                        ? "border-amber-400 scale-105"
+                        : "border-transparent opacity-60 hover:opacity-100"
                         }`}
                     >
                       <img src={url} alt={`Vista ${idx + 1}`} className="w-full h-full object-cover" />
@@ -980,7 +1459,8 @@ export default function App() {
                       onClick={() => preencherComProjeto(projetoSelecionado)}
                       whileHover={hoverScale}
                       whileTap={{ scale: 0.98 }}
-                      className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-[background] duration-200"
+                      transition={SPRING_SNAPPY}
+                      className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-[background] duration-150"
                     >
                       Personalizar Esta Peça
                     </motion.button>
@@ -993,54 +1473,71 @@ export default function App() {
       </AnimatePresence>
 
       {/* O ofício e tradição */}
-      <section id="oficio" className="py-28 px-6 bg-[#12100d] border-y border-white/[0.06]">
+      <section className="py-28 px-6 bg-[#12100d] border-y border-white/[0.06]">
+        <Palco alturaVh={COREOGRAFIA.oficio.palco.alturaVh} ancora="oficio">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-          {/* Fotografia do Ateliê */}
-          <FadeInSection reduced={!!prefersReduced} className="lg:col-span-5 relative">
-            <div className="aspect-[4/5] rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl">
-              <img
-                src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80"
-                alt="Ferramentas tradicionais de marcenaria de alta precisão no ateliê Ferrerlim"
-                className="w-full h-full object-cover"
-              />
-            </div>
+          {/* Fotografia do Ateliê: o cursor desenha a caixa e a foto preenche */}
+          <div className="lg:col-span-5 relative">
+            <CaixaDesenhada
+              faixa={COREOGRAFIA.oficio.foto.faixa}
+              livre={COREOGRAFIA.oficio.livre}
+              quem={COREOGRAFIA.oficio.foto.quem}
+              dica={COREOGRAFIA.oficio.foto.dica}
+              medida={COREOGRAFIA.oficio.foto.medida}
+            >
+              <div className="aspect-[4/5] rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl">
+                <img
+                  src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80"
+                  alt="Ferramentas tradicionais de marcenaria de alta precisão no ateliê Ferrerlim"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </CaixaDesenhada>
 
-            {/* Citação Flutuante do Marceneiro */}
-            <div className="absolute -bottom-6 -right-6 p-6 rounded-2xl bg-[#1b1814] border border-amber-500/30 max-w-xs shadow-2xl hidden sm:block">
-              <p className="font-serif italic text-amber-200/90 text-sm leading-relaxed">
-                &ldquo;A madeira nos ensina paciência. O marceneiro apenas ouve os veios da árvore e retira o excesso.&rdquo;
-              </p>
-              <span className="text-xs font-mono text-stone-400 mt-2 block font-normal">
-                &mdash; Rodrigo Ferrerlim, Ateliê
+            {/* Citação Flutuante do Marceneiro: empurrada alguns pixels até encaixar */}
+            <AjusteFino
+              faixa={COREOGRAFIA.oficio.citacao.faixa}
+              livre={COREOGRAFIA.oficio.livre}
+              quem={COREOGRAFIA.oficio.citacao.quem}
+              dica={COREOGRAFIA.oficio.citacao.dica}
+              desvio={COREOGRAFIA.oficio.citacao.desvio}
+              className="absolute -bottom-6 -right-6 max-w-xs hidden sm:block"
+            >
+              <div className="p-6 rounded-2xl bg-[#1b1814] border border-amber-500/30 shadow-2xl">
+                <p className="font-serif italic text-amber-200/90 text-sm leading-relaxed">
+                  &ldquo;Móvel bom é o que se encaixa no espaço e na rotina de quem usa, seja em MDF ou em madeira maciça.&rdquo;
+                </p>
+                <span className="text-xs font-mono text-stone-400 mt-2 block font-normal">
+                  &mdash; Rodrigo Ferrerlim, Ateliê
+                </span>
+              </div>
+            </AjusteFino>
+          </div>
+
+          {/* Texto e pilares ficam legíveis desde o início (só a foto e a citação são "construídas");
+              no modo tradicional entram juntos, logo depois da foto */}
+          <EntradaTradicional atraso={0.08} className="lg:col-span-7 space-y-6">
+            <div className="space-y-6">
+              <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block font-semibold">
+                Como Trabalhamos
               </span>
+              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
+                Do Projeto 3D à Montagem, Tudo Feito por Nós
+              </h2>
+              <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-light">
+                No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, cada projeto começa com medição técnica no local e um projeto 3D aprovado por você. Escolhemos o material certo para cada uso: MDF para armários e planejados, MDF resistente à umidade para áreas molhadas e madeira maciça para peças que pedem esse caráter.
+              </p>
             </div>
-          </FadeInSection>
-
-          {/* Os 4 Pilares */}
-          <FadeInSection reduced={!!prefersReduced} delay={0.1} className="lg:col-span-7 space-y-6">
-            <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block font-semibold">
-              Tradição, Física &amp; Rigor
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
-              O Respeito à Fibra da Madeira em Cada Encaixe
-            </h2>
-            <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-light">
-              No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, não aceleramos o tempo com secagens forçadas que estressam a fibra nem mascaramos defeitos com massa sintética. Cada móvel é desenhado considerando o coeficiente de dilatação higrométrica da espécie e construído com técnicas que mantêm a integridade por mais de um século.
-            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4">
               {[
-                { num: "01", title: "Seleção & Cura Natural", desc: "Pranchas com certificação florestal repousam em estufa natural até atingirem 10-12% de umidade interna ideal." },
-                { num: "02", title: "Encaixes Sem Ferragens", desc: "Espigas, respigas, gravatas borboleta e cauda-de-andorinha ajustadas à serra Dozuki e formões manuais." },
-                { num: "03", title: "Lixamento Progressivo", desc: "Até 8 etapas de grãos finos à mão com desfibramento hídrico para atingir toque sedoso permanente." },
-                { num: "04", title: "Acabamento Orgânico Puro", desc: "Óleos vegetais de tungue e linhaça combinados a cera de abelha pura. Sem vernizes plásticos sintéticos." }
-              ].map((step, i) => (
-                <motion.div
+                { num: "01", title: "Medição & Projeto 3D", desc: "Visita técnica, medição precisa do ambiente e projeto 3D para você aprovar cada detalhe antes da produção." },
+                { num: "02", title: "MDF & Madeira Certificados", desc: "Chapas de MDF de fabricantes reconhecidos e madeira maciça com Documento de Origem Florestal." },
+                { num: "03", title: "Produção de Precisão", desc: "Corte e usinagem precisos, bordas seladas e ferragens com amortecimento. Na madeira maciça, encaixes feitos à mão." },
+                { num: "04", title: "Acabamento & Montagem", desc: "Laca PU, laminados, lâminas naturais ou óleos e ceras na madeira maciça. Montagem e limpeza feitas pela nossa equipe." }
+              ].map((step) => (
+                <div
                   key={step.num}
-                  initial={prefersReduced ? false : { opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-40px" }}
-                  transition={{ duration: 0.4, delay: 0.08 * i, ease: [0.16, 1, 0.3, 1] }}
                   className="p-5 rounded-2xl bg-[#171411] border border-white/[0.08]"
                 >
                   <span className="text-amber-400 font-mono text-xs font-bold block mb-1">
@@ -1049,70 +1546,41 @@ export default function App() {
                   <p className="text-xs text-stone-400 leading-relaxed">
                     {step.desc}
                   </p>
-                </motion.div>
+                </div>
               ))}
             </div>
-          </FadeInSection>
+          </EntradaTradicional>
         </div>
+        </Palco>
       </section>
 
       {/* Catálogo de essências nobres */}
       <section id="madeiras" className="py-28 px-6 max-w-7xl mx-auto">
-        <FadeInSection reduced={!!prefersReduced} className="text-center max-w-2xl mx-auto mb-16">
+        <FadeInSection reduced={reduced} className="text-center max-w-2xl mx-auto mb-16">
           <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
-            Matéria-Prima com Certificação
+            Materiais com Procedência
           </span>
           <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
-            As Essências Nobres do Ateliê Ferrerlim
+            MDF e Madeiras Maciças
           </h2>
           <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
-            Todas as madeiras utilizadas possuem Documento de Origem Florestal (DOF / Ibama) ou provêm de desmontes históricos recuperados.
+            Trabalhamos com MDF em todos os acabamentos (BP, laqueado, lâmina natural e resistente à umidade) e com madeiras maciças com Documento de Origem Florestal (DOF / Ibama).
           </p>
         </FadeInSection>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {MADEIRAS_FERRERLIM.map((mad, idx) => (
-            <motion.div
+            <CopiarColar
               key={mad.id}
-              initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.45, delay: idx * 0.06, ease: [0.16, 1, 0.3, 1] }}
-              whileHover={canHover ? { y: -4 } : undefined}
-              onClick={() => setMadeiraDetalhe(mad)}
-              className="group cursor-pointer bg-[#14120f]/80 rounded-2xl overflow-hidden border border-white/[0.08] hover:border-amber-500/40 transition-[border-color] duration-200 p-5 flex flex-col justify-between"
+              indice={idx}
+              colunas={colunasMateriais}
+              livre={COREOGRAFIA.materiais.livre}
+              quem={COREOGRAFIA.materiais.quem}
+              dicas={COREOGRAFIA.materiais.dicas}
+              className="h-full"
             >
-              <div>
-                <div className="aspect-[4/3] rounded-xl overflow-hidden mb-4 bg-stone-950">
-                  <img
-                    src={mad.foto}
-                    alt={mad.nome}
-                    className="w-full h-full object-cover transition-transform duration-[450ms] ease-out will-change-transform group-hover:[@media(hover:hover)]:scale-105"
-                  />
-                </div>
-                <div className="flex items-center justify-between mb-1">
-                  <h3 className="font-serif font-bold text-lg text-stone-100 group-hover:text-amber-400 transition-colors duration-200">
-                    {mad.nome}
-                  </h3>
-                  <span className="text-[10px] font-mono text-amber-400">
-                    {mad.densidade}
-                  </span>
-                </div>
-                <span className="text-xs font-mono text-stone-400 italic block">
-                  {mad.nomeCientifico}
-                </span>
-                <p className="text-xs text-stone-300 mt-2.5 leading-relaxed line-clamp-3">
-                  {mad.caracteristica}
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-white/[0.06] mt-4 flex items-center justify-between">
-                <span className="text-[10px] font-mono text-stone-400 uppercase">
-                  Dureza: {mad.dureza.split("(")[0]}
-                </span>
-                <span className="text-xs text-amber-400 font-medium">Ver detalhes &rarr;</span>
-              </div>
-            </motion.div>
+              <MadeiraCard mad={mad} canHover={canHover} reduced={reduced} onSelect={setMadeiraDetalhe} />
+            </CopiarColar>
           ))}
         </div>
       </section>
@@ -1124,20 +1592,21 @@ export default function App() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
             className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md p-4 sm:p-6"
             onClick={() => setMadeiraDetalhe(null)}
           >
             <motion.div
-              initial={{ scale: 0.95, opacity: 0 }}
+              initial={reduced ? { opacity: 0 } : { scale: 0.96, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.95, opacity: 0 }}
-              transition={{ type: "spring", damping: 28, stiffness: 320 }}
+              exit={reduced ? { opacity: 0 } : { scale: 0.96, opacity: 0 }}
+              transition={reduced ? { duration: 0.18 } : SPRING_MODAL}
               onClick={(e) => e.stopPropagation()}
               className="bg-[#171411] border border-white/[0.12] rounded-3xl max-w-lg w-full p-6 sm:p-8 space-y-5 shadow-2xl relative"
             >
               <button
                 onClick={() => setMadeiraDetalhe(null)}
-                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-900/80 text-stone-300 hover:text-white flex items-center justify-center border border-white/[0.1] transition-colors"
+                className="absolute top-5 right-5 w-9 h-9 rounded-full bg-stone-900/80 text-stone-300 hover:text-white flex items-center justify-center border border-white/[0.1] transition-[color,transform] duration-150 active:scale-95"
                 aria-label="Fechar"
               >
                 <IconClose className="w-4 h-4" />
@@ -1158,7 +1627,7 @@ export default function App() {
 
               <div className="space-y-3 text-xs text-stone-300">
                 <p><strong className="text-stone-100">Tonalidade:</strong> {madeiraDetalhe.tom}</p>
-                <p><strong className="text-stone-100">Dureza Janka:</strong> {madeiraDetalhe.dureza}</p>
+                <p><strong className="text-stone-100">Dureza / Resistência:</strong> {madeiraDetalhe.dureza}</p>
                 <p><strong className="text-stone-100">Densidade Específica:</strong> {madeiraDetalhe.densidade}</p>
                 <p><strong className="text-stone-100">Origem & Manejo:</strong> {madeiraDetalhe.origem}</p>
                 <p><strong className="text-stone-100">Uso Recomendado:</strong> {madeiraDetalhe.usoIdeal}</p>
@@ -1170,9 +1639,9 @@ export default function App() {
                   setMadeiraDetalhe(null);
                   document.getElementById("simulador")?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="w-full py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-colors"
+                className="w-full py-3 rounded-full bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-xs uppercase tracking-wider transition-[background-color,transform] duration-150 active:scale-[0.98]"
               >
-                Configurar Projeto com esta Madeira
+                Configurar Projeto com este Material
               </button>
             </motion.div>
           </motion.div>
@@ -1182,12 +1651,12 @@ export default function App() {
       {/* Simulador de projeto sob medida */}
       <section id="simulador" className="py-28 px-6 bg-[#13110e] border-t border-white/[0.06]">
         <div className="max-w-7xl mx-auto">
-          <FadeInSection reduced={!!prefersReduced} className="text-center max-w-2xl mx-auto mb-16">
+          <FadeInSection reduced={reduced} className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
-              Simulador Autoral Ferrerlim
+              Simulador Ferrerlim
             </span>
             <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
-              Planeje Sua Peça Sob Medida
+              Planeje Seu Móvel Sob Medida
             </h2>
             <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
               Selecione os parâmetros fundamentais para receber uma estimativa técnica detalhada e cronograma do ateliê.
@@ -1196,22 +1665,23 @@ export default function App() {
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
             {/* Controles do Simulador */}
-            <FadeInSection reduced={!!prefersReduced} className="lg:col-span-7 bg-[#171411] border border-white/[0.08] p-6 sm:p-8 rounded-3xl space-y-6">
+            <div className="lg:col-span-7 bg-[#171411] border border-white/[0.08] p-6 sm:p-8 rounded-3xl space-y-6">
               {/* Etapa 1: Tipo de Móvel */}
               <div>
                 <label className="block text-xs font-mono uppercase tracking-wider text-amber-400 mb-3 font-semibold">
                   1. Tipologia do Móvel
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {["Mesa de Jantar", "Aparador / Rack", "Cadeira / Poltrona", "Peça Autoral"].map((tipo) => (
+                  {["Cozinha Planejada", "Dormitório / Closet", "Home Office", "Banheiro / Lavanderia", "Painel / Rack de TV", "Mesa de Jantar", "Cadeira / Poltrona", "Peça Autoral"].map((tipo) => (
                     <motion.button
                       type="button"
                       key={tipo}
                       whileTap={{ scale: 0.97 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setSimTipo(tipo)}
-                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-200 ${simTipo === tipo
-                          ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
-                          : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
+                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-150 ${simTipo === tipo
+                        ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
+                        : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
                         }`}
                     >
                       {tipo}
@@ -1223,23 +1693,19 @@ export default function App() {
               {/* Etapa 2: Madeira Preferida */}
               <div>
                 <label className="block text-xs font-mono uppercase tracking-wider text-amber-400 mb-3 font-semibold">
-                  2. Essência da Madeira
+                  2. Material
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                  {[
-                    "Freijó Brasileiro",
-                    "Cumaru Maciço",
-                    "Nogueira Nobre",
-                    "Peroba Demolição"
-                  ].map((mad) => (
+                  {MADEIRAS_FERRERLIM.map((m) => m.nome).map((mad) => (
                     <motion.button
                       type="button"
                       key={mad}
                       whileTap={{ scale: 0.97 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setSimMadeira(mad)}
-                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-200 ${simMadeira === mad
-                          ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
-                          : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
+                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-150 ${simMadeira === mad
+                        ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
+                        : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
                         }`}
                     >
                       {mad}
@@ -1255,18 +1721,19 @@ export default function App() {
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                   {[
-                    "200 × 100 cm (6 a 8 lugares)",
-                    "240 × 100 cm (8 a 10 lugares)",
-                    "300 × 110 cm (10 a 12 lugares)"
+                    "Peça avulsa (até 2 m)",
+                    "Ambiente médio (2 a 4 m lineares)",
+                    "Ambiente completo (acima de 4 m)"
                   ].map((dim) => (
                     <motion.button
                       type="button"
                       key={dim}
                       whileTap={{ scale: 0.97 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setSimDimensao(dim)}
-                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-200 ${simDimensao === dim
-                          ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
-                          : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
+                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-150 ${simDimensao === dim
+                        ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
+                        : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
                         }`}
                     >
                       {dim}
@@ -1278,21 +1745,24 @@ export default function App() {
               {/* Etapa 4: Acabamento & Toque */}
               <div>
                 <label className="block text-xs font-mono uppercase tracking-wider text-amber-400 mb-3 font-semibold">
-                  4. Tipo de Acabamento Orgânico
+                  4. Tipo de Acabamento
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {[
-                    "Óleo Acetinado & Cera de Abelha",
-                    "Polimento Manual em Óleo de Tungue"
+                    "Laca PU Fosca ou Brilho",
+                    "Laminado BP (Cores & Amadeirados)",
+                    "Lâmina Natural com Verniz",
+                    "Óleo & Cera (Madeira Maciça)"
                   ].map((acab) => (
                     <motion.button
                       type="button"
                       key={acab}
                       whileTap={{ scale: 0.97 }}
+                      transition={SPRING_SNAPPY}
                       onClick={() => setSimAcabamento(acab)}
-                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-200 ${simAcabamento === acab
-                          ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
-                          : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
+                      className={`py-3 px-3 rounded-xl text-xs font-medium border text-center transition-[background-color,border-color,color,box-shadow] duration-150 ${simAcabamento === acab
+                        ? "bg-amber-500 text-stone-950 border-amber-500 font-bold shadow-lg shadow-amber-500/20"
+                        : "bg-stone-900/60 text-stone-400 border-white/[0.06] hover:border-stone-700"
                         }`}
                     >
                       {acab}
@@ -1300,51 +1770,77 @@ export default function App() {
                   ))}
                 </div>
               </div>
-            </FadeInSection>
+            </div>
 
             {/* Painel Resumo em Tempo Real & Formulário */}
-            <FadeInSection reduced={!!prefersReduced} delay={0.1} className="lg:col-span-5 bg-[#171411] border border-amber-500/30 p-6 sm:p-8 rounded-3xl space-y-6">
+            <div className="lg:col-span-5 bg-[#171411] border border-amber-500/30 p-6 sm:p-8 rounded-3xl space-y-6">
               <div>
                 <span className="text-[10px] font-mono uppercase tracking-widest text-amber-400 block mb-1">
                   Resumo da Simulação
                 </span>
-                <h3 className="text-2xl font-serif font-bold text-stone-100">
-                  {simTipo} sob medida
-                </h3>
+                <AnimatePresence mode="wait">
+                  <motion.h3
+                    key={simTipo}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14, ease: EASE_OUT }}
+                    className="text-2xl font-serif font-bold text-stone-100"
+                  >
+                    {simTipo} sob medida
+                  </motion.h3>
+                </AnimatePresence>
               </div>
 
-              <div className="space-y-3 p-4 rounded-2xl bg-[#12100d] border border-white/[0.06] text-xs">
-                <div className="flex justify-between py-1 border-b border-white/[0.04]">
-                  <span className="text-stone-400">Madeira:</span>
-                  <span className="text-stone-200 font-medium">{simMadeira}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-white/[0.04]">
-                  <span className="text-stone-400">Dimensão:</span>
-                  <span className="text-stone-200 font-medium">{simDimensao}</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-white/[0.04]">
-                  <span className="text-stone-400">Acabamento:</span>
-                  <span className="text-stone-200 font-medium">{simAcabamento}</span>
-                </div>
+              {/* Caixa de resumo: puxada pela alça até o tamanho final */}
+              <RedimensionarPainel
+                livre={COREOGRAFIA.simulador.livre}
+                quem={COREOGRAFIA.simulador.quem}
+                dica={COREOGRAFIA.simulador.dica}
+                inicio={COREOGRAFIA.simulador.inicio}
+                raio={16}
+                painelClassName="space-y-3 p-4 rounded-2xl bg-[#12100d] border border-white/[0.06] text-xs"
+              >
+                {[
+                  { label: "Madeira:", value: simMadeira },
+                  { label: "Dimensão:", value: simDimensao },
+                  { label: "Acabamento:", value: simAcabamento }
+                ].map((row) => (
+                  <div key={row.label} className="flex justify-between py-1 border-b border-white/[0.04] gap-4">
+                    <span className="text-stone-400 shrink-0">{row.label}</span>
+                    <AnimatePresence mode="wait">
+                      <motion.span
+                        key={row.value}
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 3 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0 }}
+                        transition={{ duration: 0.14, ease: EASE_OUT }}
+                        className="text-stone-200 font-medium text-right"
+                      >
+                        {row.value}
+                      </motion.span>
+                    </AnimatePresence>
+                  </div>
+                ))}
                 <div className="flex justify-between py-1">
                   <span className="text-stone-400">Tempo de Ateliê:</span>
                   <span className="text-amber-400 font-semibold font-mono">4 a 6 semanas</span>
                 </div>
-              </div>
+              </RedimensionarPainel>
 
-              {/* Cross-fade entre form e sucesso (não hard-cut) */}
+              {/* Cross-fade suavizado com blur leve entre formulário e confirmação */}
               <AnimatePresence mode="wait">
                 {formEnviado ? (
                   <motion.div
                     key="success"
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
+                    initial={reduced ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(4px)" }}
+                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
                     exit={{ opacity: 0 }}
-                    transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+                    transition={{ duration: 0.26, ease: EASE_OUT }}
                     className="p-6 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-center space-y-3"
                   >
                     <div className="w-10 h-10 rounded-full bg-amber-500 text-stone-950 flex items-center justify-center mx-auto">
-                      <IconCheck className="w-5 h-5" />
+                      <IconCheck className="w-5 h-5" draw={!reduced} />
                     </div>
                     <h4 className="font-serif font-bold text-lg text-stone-100">
                       Solicitação Recebida no Ateliê!
@@ -1358,8 +1854,8 @@ export default function App() {
                     key="form"
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, y: -8 }}
-                    transition={{ duration: 0.3 }}
+                    exit={reduced ? { opacity: 0 } : { opacity: 0, y: -6, filter: "blur(3px)" }}
+                    transition={{ duration: 0.22, ease: EASE_OUT }}
                     onSubmit={handleEnviarOrcamento}
                     className="space-y-4"
                   >
@@ -1374,7 +1870,7 @@ export default function App() {
                         value={formNome}
                         onChange={(e) => setFormNome(e.target.value)}
                         placeholder="Ex: Carlos Mendonça"
-                        className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:outline-none transition-[border-color]"
+                        className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-[border-color,box-shadow] duration-150"
                       />
                     </div>
 
@@ -1390,7 +1886,7 @@ export default function App() {
                           value={formTelefone}
                           onChange={(e) => setFormTelefone(e.target.value)}
                           placeholder="(11) 98765-4321"
-                          className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:outline-none transition-[border-color]"
+                          className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-[border-color,box-shadow] duration-150"
                         />
                       </div>
                       <div>
@@ -1404,7 +1900,7 @@ export default function App() {
                           value={formEmail}
                           onChange={(e) => setFormEmail(e.target.value)}
                           placeholder="carlos@exemplo.com"
-                          className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:outline-none transition-[border-color]"
+                          className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-[border-color,box-shadow] duration-150"
                         />
                       </div>
                     </div>
@@ -1419,7 +1915,7 @@ export default function App() {
                         value={formMensagem}
                         onChange={(e) => setFormMensagem(e.target.value)}
                         placeholder="Espaço disponível na sala de jantar, iluminação, tom do piso..."
-                        className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:outline-none transition-[border-color]"
+                        className="w-full bg-[#12100d] border border-white/[0.08] rounded-xl px-4 py-3 text-stone-100 text-base focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 focus:outline-none transition-[border-color,box-shadow] duration-150"
                       />
                     </div>
 
@@ -1428,7 +1924,8 @@ export default function App() {
                         type="submit"
                         whileHover={hoverScale}
                         whileTap={{ scale: 0.98 }}
-                        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-bold text-sm tracking-wide transition-[background] duration-200 shadow-lg shadow-amber-500/20"
+                        transition={SPRING_SNAPPY}
+                        className="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-stone-950 font-bold text-sm tracking-wide transition-[background] duration-150 shadow-lg shadow-amber-500/20"
                       >
                         Solicitar Orçamento Formal
                       </motion.button>
@@ -1440,7 +1937,7 @@ export default function App() {
                             `Olá, Ateliê Ferrerlim! Simulei no site um projeto de ${simTipo} em ${simMadeira} (${simDimensao}) com acabamento em ${simAcabamento}. Gostaria de orçar com vocês!`
                           )
                         }
-                        className="w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-2 transition-[background-color] duration-200"
+                        className="w-full py-3 rounded-xl bg-stone-900 hover:bg-stone-800 text-emerald-400 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center gap-2 transition-[background-color,transform] duration-150 active:scale-[0.98]"
                       >
                         <IconWhatsApp className="w-4 h-4" /> Enviar Configuração no WhatsApp
                       </button>
@@ -1448,64 +1945,75 @@ export default function App() {
                   </motion.form>
                 )}
               </AnimatePresence>
-            </FadeInSection>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Depoimentos com entrada stagger */}
-      <section id="depoimentos" className="py-28 px-6 bg-[#110f0d] border-t border-white/[0.06]">
+      {/* Depoimentos com entrada em onda assimétrica */}
+      <section className="py-28 px-6 bg-[#110f0d] border-t border-white/[0.06]">
+        <Palco alturaVh={COREOGRAFIA.depoimentos.palco.alturaVh} ancora="depoimentos">
         <div className="max-w-6xl mx-auto">
-          <FadeInSection reduced={!!prefersReduced} className="text-center max-w-2xl mx-auto mb-16">
+          <EntradaTradicional className="text-center max-w-2xl mx-auto mb-16">
             <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
               Reconhecimento &amp; Confiança
             </span>
             <h2 className="text-3xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
               O Que Dizem Nossos Clientes e Parceiros
             </h2>
-          </FadeInSection>
+          </EntradaTradicional>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {DEPOIMENTOS_CLIENTES.map((dep, index) => (
-              <motion.div
-                key={index}
-                initial={prefersReduced ? false : { opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-40px" }}
-                transition={{ duration: 0.45, delay: index * 0.08, ease: [0.16, 1, 0.3, 1] }}
-                className="p-7 rounded-2xl bg-[#161411] border border-white/[0.08] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-amber-400 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <span key={i} className="text-sm">★</span>
-                    ))}
+            {DEPOIMENTOS_CLIENTES.map((dep, index) => {
+              const pintura = COREOGRAFIA.depoimentos.cards[index % COREOGRAFIA.depoimentos.cards.length];
+              return (
+                <PinturaCard
+                  key={dep.autor}
+                  faixa={pintura?.faixa}
+                  livre={COREOGRAFIA.depoimentos.livre}
+                  quem={pintura?.quem ?? "acabamento"}
+                  dica={pintura?.dica}
+                  origem={pintura?.origem ?? { x: 50, y: 40 }}
+                  textura={essenciaNogueiraImg}
+                  className="p-7 flex flex-col"
+                  fundoClassName="rounded-2xl bg-[#161411] border border-white/[0.08]"
+                  indice={index}
+                >
+                  <div>
+                    <div className="flex items-center gap-1 text-amber-400 mb-4">
+                      {[...Array(5)].map((_, i) => (
+                        <span key={i} className="text-sm">★</span>
+                      ))}
+                    </div>
+                    <p className="text-xs sm:text-sm text-stone-300 italic leading-relaxed font-light">
+                      &ldquo;{dep.texto}&rdquo;
+                    </p>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-300 italic leading-relaxed font-light">
-                    &ldquo;{dep.texto}&rdquo;
-                  </p>
-                </div>
 
-                <div className="mt-6 pt-5 border-t border-white/[0.06]">
-                  <span className="font-serif font-bold text-stone-100 text-sm block">
-                    {dep.autor}
-                  </span>
-                  <span className="text-[11px] text-amber-400 font-mono block mt-0.5">
-                    {dep.local} &bull; {dep.projeto}
-                  </span>
-                </div>
-              </motion.div>
-            ))}
+                  <div className="mt-6 pt-5 border-t border-white/[0.06]">
+                    <span className="font-serif font-bold text-stone-100 text-sm block">
+                      {dep.autor}
+                    </span>
+                    <span className="text-[11px] text-amber-400 font-mono block mt-0.5">
+                      {dep.local} &bull; {dep.projeto}
+                    </span>
+                  </div>
+                </PinturaCard>
+              );
+            })}
           </div>
         </div>
+        </Palco>
       </section>
 
-      {/* Botão flutuante do WhatsApp — scale reduzido de 1.06 para 1.04 */}
+      {/* Botão flutuante do WhatsApp */}
       <motion.button
         onClick={() => handleWhatsApp()}
-        whileHover={canHover ? { scale: 1.04 } : undefined}
-        whileTap={{ scale: 0.94 }}
-        transition={{ type: "spring", stiffness: 400, damping: 25 }}
+        initial={reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        whileHover={canHover && !reduced ? { scale: 1.04 } : undefined}
+        whileTap={{ scale: 0.95 }}
+        transition={{ ...SPRING_SNAPPY, opacity: { duration: 0.3, delay: 0.6 }, y: { ...SPRING_SNAPPY, delay: 0.6 } }}
         className="fixed bottom-6 right-6 z-40 bg-gradient-to-r from-emerald-600 to-emerald-500 text-white p-3.5 sm:px-5 sm:py-3.5 rounded-full shadow-2xl flex items-center gap-2.5 border border-emerald-400/30 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400"
         aria-label="Falar com o Marceneiro no WhatsApp"
       >
@@ -1525,7 +2033,7 @@ export default function App() {
                 FERRERLIM
               </span>
               <p className="text-xs text-stone-400 mt-0.5">
-                Ateliê de Marcenaria Autoral &bull; Madeira Maciça Certificada
+                Móveis Planejados em MDF &bull; Madeira Maciça Certificada
               </p>
             </div>
           </div>
@@ -1542,5 +2050,6 @@ export default function App() {
         </div>
       </footer>
     </div>
+    </ProvedorConstrucao>
   );
 }
