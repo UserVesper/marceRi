@@ -5,14 +5,12 @@ import { suaveOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { atrasoDaColuna, EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { Faixa, MembroId, OffsetsPorModo, Ponto, TrilhaCursor } from "../tipos";
+import type { MembroId, Ponto, Tempo, TrilhaCursor } from "../tipos";
 
 const CLIQUE = 0.22;
 
 interface PinturaCardProps {
-  /** Faixa dentro da seção presa (ignorada quando a seção rola livre) */
-  faixa?: Faixa;
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dica?: string;
   /** Ponto do clique, em % do card */
@@ -32,10 +30,10 @@ interface PinturaCardProps {
  * Um clique e a "demão" se espalha em círculo a partir do ponto clicado
  * (clip-path circle). O conteúdo aparece quando a tinta cobre o card.
  */
-export function PinturaCard({ faixa, livre, quem, dica, origem, textura, className = "", fundoClassName, indice = 0, children }: PinturaCardProps) {
+export function PinturaCard({ tempo, quem, dica, origem, textura, className = "", fundoClassName, indice = 0, children }: PinturaCardProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre, faixa);
+  const t = useProgressoLocal(ref, tempo);
 
   const raio = useTransform(t, [CLIQUE, 0.72], [0, 150], { ease: suaveOut });
   const recorte = useTransform(raio, (r) => `circle(${r}% at ${origem.x}% ${origem.y}%)`);

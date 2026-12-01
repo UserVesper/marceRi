@@ -21,14 +21,16 @@ export function useMedia(query: string): boolean {
 
 const ModoContext = createContext<ModoConstrucao>("desligado");
 
-/** Progresso da seção presa (sticky). null = seção rolando livre */
-export const PalcoContext = createContext<MotionValue<number> | null>(null);
+/** Relógio (s) da <Cena> que agrupa efeitos. null = cada efeito dispara sozinho */
+export const CenaContext = createContext<MotionValue<number> | null>(null);
 
 /** Progresso local de um BlocoConstrucao, lido por TituloDigitado e Surgir */
 export const BlocoContext = createContext<MotionValue<number> | null>(null);
 
 /** Folga (px) para considerar que a rolagem chegou ao fim da página */
 const FOLGA_FIM_PX = 8;
+/** Atraso da troca para o modo tradicional: maior que a cena mais longa (~2,8 s) */
+const ESPERA_TROCA_MS = 3200;
 
 export function ProvedorConstrucao({ children }: { children: ReactNode }) {
   const reduzir = useMedia("(prefers-reduced-motion: reduce)");
@@ -40,13 +42,18 @@ export function ProvedorConstrucao({ children }: { children: ReactNode }) {
   // Depois de rolar o site inteiro uma vez, a construção dá lugar às entradas tradicionais
   useEffect(() => {
     if (!construindo) return undefined;
+    let espera: number | undefined;
     const verificar = () => {
       const fim = document.documentElement.scrollHeight - window.innerHeight;
-      if (window.scrollY < fim - FOLGA_FIM_PX) return;
-      setVista(true);
+      if (window.scrollY < fim - FOLGA_FIM_PX || espera !== undefined) return;
+      // Espera o que acabou de disparar lá embaixo (ex.: depoimentos) terminar antes de trocar
+      espera = window.setTimeout(() => setVista(true), ESPERA_TROCA_MS);
     };
     window.addEventListener("scroll", verificar, { passive: true });
-    return () => window.removeEventListener("scroll", verificar);
+    return () => {
+      window.removeEventListener("scroll", verificar);
+      window.clearTimeout(espera);
+    };
   }, [construindo]);
 
   const modo: ModoConstrucao = reduzir ? "desligado" : vista ? "tradicional" : desktop ? "desktop" : "mobile";

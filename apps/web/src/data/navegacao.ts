@@ -3,7 +3,7 @@ export interface LinkNavegacao {
   label: string;
 }
 
-/** Âncoras do menu: os ids ficam nas seções (ou nos Palcos da construção) */
+/** Âncoras do menu: os ids ficam nas próprias seções */
 export const LINKS_DESKTOP: LinkNavegacao[] = [
   { href: "#obras", label: "Projetos" },
   { href: "#oficio", label: "O Ofício" },

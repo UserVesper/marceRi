@@ -32,7 +32,7 @@ export function Projetos() {
     <>
       <section id="obras" className="py-28 px-6 max-w-7xl mx-auto border-t border-white/[0.06] overflow-x-clip">
         {/* Construção: o título é digitado e o resto do cabeçalho surge em seguida */}
-        <BlocoConstrucao livre={COREOGRAFIA.projetos.cabecalho.livre}>
+        <BlocoConstrucao tempo={COREOGRAFIA.projetos.cabecalho.tempo}>
           <div className="max-w-2xl mb-12">
             <Surgir faixa={COREOGRAFIA.projetos.cabecalho.rotulo} deslocamento={0}>
               <span className="text-amber-400 font-mono text-xs uppercase tracking-widest block mb-2 font-semibold">
@@ -74,7 +74,8 @@ export function Projetos() {
                 <SoltarNaGrade
                   indice={indice}
                   colunas={colunasProjetos}
-                  livre={COREOGRAFIA.projetos.cards.livre}
+                  tempo={COREOGRAFIA.projetos.cards.tempo}
+                  passoColuna={COREOGRAFIA.projetos.cards.passoColuna}
                   quem={COREOGRAFIA.projetos.cards.quemPorColuna[indice % colunasProjetos] ?? "marceneiro"}
                   dica={indice === 0 ? COREOGRAFIA.projetos.cards.dicaPrimeiro : undefined}
                   className="h-full"

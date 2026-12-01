@@ -5,7 +5,7 @@ import { clamp01, suaveOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { atrasoDaColuna, EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { MembroId, OffsetsPorModo, PontoCaminho, TrilhaCursor } from "../tipos";
+import type { MembroId, PontoCaminho, Tempo, TrilhaCursor } from "../tipos";
 
 const COPIA = 0.14;
 /** Momento em que cada coluna (1, 2, 3…) é colada — intervalos encurtando, como quem pega o ritmo */
@@ -15,7 +15,7 @@ const DESLIZE = 0.14;
 interface CopiarColarProps {
   indice: number;
   colunas: number;
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dicas: { copiar: string; colar: string };
   className?: string;
@@ -26,10 +26,10 @@ interface CopiarColarProps {
  * O primeiro card da fileira é selecionado e copiado; cada colagem faz uma cópia
  * sair de cima dele e deslizar até a sua vaga. Em uma coluna só, vira um fade curto.
  */
-export function CopiarColar({ indice, colunas, livre, quem, dicas, className = "", children }: CopiarColarProps) {
+export function CopiarColar({ indice, colunas, tempo, quem, dicas, className = "", children }: CopiarColarProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre);
+  const t = useProgressoLocal(ref, tempo);
   const coluna = indice % colunas;
   const simples = colunas === 1;
   const colarEm = COLAR_EM[Math.min(coluna, COLAR_EM.length) - 1] ?? COLAR_EM[0];

@@ -5,7 +5,7 @@ import { suaveInOut, suaveOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { atrasoDaColuna, EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { Dica, MembroId, OffsetsPorModo, TrilhaCursor } from "../tipos";
+import type { Dica, MembroId, Tempo, TrilhaCursor } from "../tipos";
 
 /** Linha do tempo local: carregar até a vaga, soltar (pequeno quique), assentar */
 const CHEGA = 0.72;
@@ -14,7 +14,9 @@ const SOLTA = 0.86;
 interface SoltarNaGradeProps {
   indice: number;
   colunas: number;
-  livre: OffsetsPorModo;
+  tempo: Tempo;
+  /** Escalonamento entre colunas da mesma fileira (s) */
+  passoColuna: number;
   quem: MembroId;
   dica?: Dica;
   className?: string;
@@ -25,12 +27,12 @@ interface SoltarNaGradeProps {
  * O card vem "segurado" por um cursor de fora da grade (coluna da esquerda pela
  * esquerda, da direita pela direita, do meio por baixo) e cai na vaga com um leve quique.
  */
-export function SoltarNaGrade({ indice, colunas, livre, quem, dica, className = "", children }: SoltarNaGradeProps) {
+export function SoltarNaGrade({ indice, colunas, tempo, passoColuna, quem, dica, className = "", children }: SoltarNaGradeProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre);
-
   const coluna = indice % colunas;
+  const t = useProgressoLocal(ref, tempo, coluna * passoColuna);
+
   const lado = colunas === 1 ? (indice % 2 === 0 ? -1 : 1) : coluna === 0 ? -1 : coluna === colunas - 1 ? 1 : 0;
   const compacto = modo !== "desktop";
   // No mobile só um cursor por vez: apenas a primeira coluna (com 1 coluna, cada card em sequência)

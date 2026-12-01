@@ -31,7 +31,7 @@ export function ResumoSimulacao() {
 
       {/* Caixa de resumo: puxada pela alça até o tamanho final */}
       <RedimensionarPainel
-        livre={COREOGRAFIA.simulador.livre}
+        tempo={COREOGRAFIA.simulador.tempo}
         quem={COREOGRAFIA.simulador.quem}
         dica={COREOGRAFIA.simulador.dica}
         inicio={COREOGRAFIA.simulador.inicio}

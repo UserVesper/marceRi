@@ -5,15 +5,14 @@ import { suaveInOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho, EtiquetaDinamica } from "../VirtualCursor";
-import type { Faixa, MembroId, OffsetsPorModo, TrilhaCursor } from "../tipos";
+import type { MembroId, Tempo, TrilhaCursor } from "../tipos";
 
 /** Linha do tempo local: chegada do cursor, arrasto da caixa, preenchimento */
 const CLIQUE = 0.18;
 const FIM_ARRASTO = 0.78;
 
 interface CaixaDesenhadaProps {
-  faixa: Faixa;
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dica?: string;
   /** Medida exibida junto ao cursor enquanto arrasta (cm) */
@@ -28,10 +27,10 @@ interface CaixaDesenhadaProps {
  * O cursor arrasta um retângulo tracejado do canto superior esquerdo ao inferior
  * direito e o conteúdo preenche a área logo atrás (clip-path + transform).
  */
-export function CaixaDesenhada({ faixa, livre, quem, dica, medida, raio = 24, className = "", children }: CaixaDesenhadaProps) {
+export function CaixaDesenhada({ tempo, quem, dica, medida, raio = 24, className = "", children }: CaixaDesenhadaProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre, faixa);
+  const t = useProgressoLocal(ref, tempo);
 
   const arraste = useTransform(t, [CLIQUE, FIM_ARRASTO], [0, 1], { ease: suaveInOut });
   const resto = useTransform(arraste, (d) => (1 - d) * 100);

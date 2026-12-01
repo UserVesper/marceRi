@@ -5,7 +5,7 @@ import { suaveOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { Faixa, OffsetsPorModo, TrilhaCursor } from "../tipos";
+import type { Faixa, Tempo, TrilhaCursor } from "../tipos";
 
 function useProgressoBloco(): MotionValue<number> {
   const progresso = useContext(BlocoContext);
@@ -16,8 +16,7 @@ function useProgressoBloco(): MotionValue<number> {
 /* ───────────────────────── Bloco ───────────────────────── */
 
 interface BlocoConstrucaoProps {
-  livre: OffsetsPorModo;
-  faixa?: Faixa;
+  tempo: Tempo;
   className?: string;
   children: ReactNode;
 }
@@ -26,9 +25,9 @@ interface BlocoConstrucaoProps {
  * Calcula um progresso para o bloco e o compartilha com TituloDigitado e Surgir.
  * No modo tradicional o bloco inteiro entra de uma vez (uma entrada por container).
  */
-export function BlocoConstrucao({ livre, faixa, className, children }: BlocoConstrucaoProps) {
+export function BlocoConstrucao({ tempo, className, children }: BlocoConstrucaoProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const progresso = useProgressoLocal(ref, livre, faixa);
+  const progresso = useProgressoLocal(ref, tempo);
   return (
     <EntradaTradicional ref={ref} className={className}>
       <BlocoContext.Provider value={progresso}>{children}</BlocoContext.Provider>

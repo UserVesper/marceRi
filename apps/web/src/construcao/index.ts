@@ -1,6 +1,6 @@
 export { ProvedorConstrucao, useMedia, useModo, useColunas } from "./contexto";
 export { COREOGRAFIA, EQUIPE } from "./coreografias";
-export { Palco } from "./Palco";
+export { Cena, duracaoDaCena } from "./Cena";
 export { EntradaTradicional } from "./EntradaTradicional";
 export { VirtualCursor, CamadaCursores, CursorNoCaminho } from "./VirtualCursor";
 export { BlocoConstrucao, Surgir, TituloDigitado } from "./efeitos/Texto";

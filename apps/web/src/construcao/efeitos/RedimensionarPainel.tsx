@@ -4,13 +4,13 @@ import { useModo } from "../contexto";
 import { suaveInOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { MembroId, OffsetsPorModo, TrilhaCursor } from "../tipos";
+import type { MembroId, Tempo, TrilhaCursor } from "../tipos";
 
 const PEGA = 0.16;
 const SOLTA = 0.84;
 
 interface RedimensionarPainelProps {
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dica?: string;
   inicio: { desktop: { direita: number; baixo: number }; mobile: { direita: number; baixo: number } };
@@ -28,10 +28,10 @@ interface RedimensionarPainelProps {
  * até o tamanho final. É recorte (clip-path), não escala: o texto nunca distorce.
  * Se alguém focar um campo dentro dele (teclado), o painel abre na hora.
  */
-export function RedimensionarPainel({ livre, quem, dica, inicio, className = "", painelClassName, raio = 24, children }: RedimensionarPainelProps) {
+export function RedimensionarPainel({ tempo, quem, dica, inicio, className = "", painelClassName, raio = 24, children }: RedimensionarPainelProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre);
+  const t = useProgressoLocal(ref, tempo);
   const forcado = useMotionValue(0);
   const p = useTransform([t, forcado], ([a = 0, b = 0]: number[]) => Math.max(a, b));
   const ini = modo === "desktop" ? inicio.desktop : inicio.mobile;

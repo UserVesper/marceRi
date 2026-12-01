@@ -1,5 +1,3 @@
-import type { UseScrollOptions } from "motion/react";
-
 /** Membros da "equipe" que constrói o site ao vivo */
 export type MembroId = "marceneiro" | "design" | "acabamento" | "montagem";
 
@@ -10,20 +8,17 @@ export interface Membro {
   cor: string;
 }
 
-/** Faixa de progresso [início, fim], sempre entre 0 e 1 */
+/** Janela dentro da linha do tempo de um efeito [início, fim], entre 0 e 1 */
 export type Faixa = readonly [number, number];
 
-/** Offset de rolagem do Motion, ex.: ["start 0.9", "start 0.4"] */
-export type OffsetRolagem = NonNullable<UseScrollOptions["offset"]>;
-
 /**
- * Seções sem sticky: o progresso vai de 0 a 1 enquanto o elemento atravessa
- * a faixa da tela descrita pelo offset. Quanto maior a distância entre os dois
- * pontos, mais devagar a construção acontece.
+ * Quando e por quanto tempo um efeito toca (em segundos). Depois do gatilho a
+ * animação anda sozinha, em velocidade constante, sem depender da rolagem.
  */
-export interface OffsetsPorModo {
-  desktop: OffsetRolagem;
-  mobile: OffsetRolagem;
+export interface Tempo {
+  duracao: number;
+  /** Espera depois do gatilho (da cena ou do próprio elemento) */
+  atraso?: number;
 }
 
 /**

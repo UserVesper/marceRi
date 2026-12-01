@@ -160,7 +160,7 @@ interface CursorNoCaminhoProps {
 }
 
 /**
- * Cursor que percorre os pontos de uma trilha conforme o progresso da rolagem.
+ * Cursor que percorre os pontos de uma trilha conforme o progresso do efeito.
  * Aparece no primeiro ponto e some no último; clica onde o ponto pede.
  */
 export function CursorNoCaminho({ trilha, progresso, extras }: CursorNoCaminhoProps) {

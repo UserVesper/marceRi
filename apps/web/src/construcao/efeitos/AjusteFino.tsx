@@ -5,14 +5,13 @@ import { suaveInOut } from "../curvas";
 import { useProgressoLocal } from "../progresso";
 import { EntradaTradicional } from "../EntradaTradicional";
 import { CamadaCursores, CursorNoCaminho } from "../VirtualCursor";
-import type { Faixa, MembroId, OffsetsPorModo, TrilhaCursor } from "../tipos";
+import type { MembroId, Tempo, TrilhaCursor } from "../tipos";
 
 const PEGA = 0.3;
 const ENCAIXA = 0.88;
 
 interface AjusteFinoProps {
-  faixa: Faixa;
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dica?: string;
   /** Quanto o elemento começa fora do lugar (px e graus) */
@@ -26,10 +25,10 @@ interface AjusteFinoProps {
  * O cursor pega o elemento levemente fora do lugar e o empurra alguns pixels
  * até encaixar, com linhas-guia de alinhamento aparecendo perto do encaixe.
  */
-export function AjusteFino({ faixa, livre, quem, dica, desvio, className = "", children }: AjusteFinoProps) {
+export function AjusteFino({ tempo, quem, dica, desvio, className = "", children }: AjusteFinoProps) {
   const ref = useRef<HTMLDivElement>(null);
   const modo = useModo();
-  const t = useProgressoLocal(ref, livre, faixa);
+  const t = useProgressoLocal(ref, tempo);
   const fator = modo === "mobile" ? 0.5 : 1;
 
   const x = useTransform(t, [PEGA, 0.62, 0.8, ENCAIXA], [desvio.x * fator, desvio.x * fator * 0.3, -1.5, 0], {

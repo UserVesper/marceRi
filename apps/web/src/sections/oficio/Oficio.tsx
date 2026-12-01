@@ -1,17 +1,16 @@
-import { AjusteFino, CaixaDesenhada, COREOGRAFIA, EntradaTradicional, Palco } from "@/construcao";
+import { AjusteFino, CaixaDesenhada, Cena, COREOGRAFIA, EntradaTradicional } from "@/construcao";
 import { PILARES_OFICIO } from "@/data/oficio";
 
 /** Como trabalhamos: foto e citação são "construídas"; texto e pilares ficam legíveis */
 export function Oficio() {
   return (
-    <section className="py-28 px-6 bg-[#12100d] border-y border-white/[0.06]">
-      <Palco alturaVh={COREOGRAFIA.oficio.palco.alturaVh} ancora="oficio">
+    <section id="oficio" className="py-28 px-6 bg-[#12100d] border-y border-white/[0.06]">
+      <Cena tempos={[COREOGRAFIA.oficio.foto.tempo, COREOGRAFIA.oficio.citacao.tempo]}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
           {/* Fotografia do Ateliê: o cursor desenha a caixa e a foto preenche */}
           <div className="lg:col-span-5 relative">
             <CaixaDesenhada
-              faixa={COREOGRAFIA.oficio.foto.faixa}
-              livre={COREOGRAFIA.oficio.livre}
+              tempo={COREOGRAFIA.oficio.foto.tempo}
               quem={COREOGRAFIA.oficio.foto.quem}
               dica={COREOGRAFIA.oficio.foto.dica}
               medida={COREOGRAFIA.oficio.foto.medida}
@@ -27,8 +26,7 @@ export function Oficio() {
 
             {/* Citação Flutuante do Marceneiro: empurrada alguns pixels até encaixar */}
             <AjusteFino
-              faixa={COREOGRAFIA.oficio.citacao.faixa}
-              livre={COREOGRAFIA.oficio.livre}
+              tempo={COREOGRAFIA.oficio.citacao.tempo}
               quem={COREOGRAFIA.oficio.citacao.quem}
               dica={COREOGRAFIA.oficio.citacao.dica}
               desvio={COREOGRAFIA.oficio.citacao.desvio}
@@ -76,7 +74,7 @@ export function Oficio() {
             </div>
           </EntradaTradicional>
         </div>
-      </Palco>
+      </Cena>
     </section>
   );
 }

@@ -41,7 +41,7 @@ export function Materiais() {
               key={mad.id}
               indice={idx}
               colunas={colunasMateriais}
-              livre={COREOGRAFIA.materiais.livre}
+              tempo={COREOGRAFIA.materiais.tempo}
               quem={COREOGRAFIA.materiais.quem}
               dicas={COREOGRAFIA.materiais.dicas}
               className="h-full"

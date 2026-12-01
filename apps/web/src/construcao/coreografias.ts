@@ -2,17 +2,30 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *  COREOGRAFIAS DO "SITE SE CONSTRUINDO"  —  arquivo de ajuste
  * ─────────────────────────────────────────────────────────────────────────────
+ *  Cada efeito dispara quando entra na tela (GATILHO) e anda sozinho, em
+ *  velocidade constante, até o fim. Rolar rápido ou parar não muda o ritmo.
+ *
  *  • EQUIPE ............ nome e cor de cada cursor
- *  • palco.alturaVh .... seções presas (sticky): mais vh = construção mais lenta
- *  • livre ............. seções soltas: faixa da tela em que o elemento se constrói
- *                        ("start 0.9" = topo do elemento a 90% da altura da tela).
- *                        Pontos mais distantes = construção mais lenta.
- *  • faixa ............. dentro de uma seção presa, quando cada efeito acontece (0–1)
+ *  • GATILHO ........... linha da tela que dispara (-18% = topo do elemento a 82% da altura)
+ *  • FATOR_MOBILE ...... multiplica todas as durações no celular
+ *  • tempo ............. { duracao, atraso } em segundos
+ *  • faixa ............. janela (0–1) dentro da linha do tempo de um bloco
  *  • caminho ........... pontos do cursor em % da camada (x, y), momento (em), clique e arco
  *  • dicas / dica ...... textos dos tooltips
+ *
+ *  Como os tempos foram pensados:
+ *  • Um gesto de cursor (ir até algo e clicar) leva 0,3–0,5 s: rápido como uma
+ *    pessoa real, lento o bastante para o olho acompanhar.
+ *  • Arrastar, digitar ou "pintar" (o trabalho em si) leva ~1 s: é o que se quer mostrar.
+ *  • Nenhuma seção passa de ~2,8 s do gatilho ao fim: quem parou para ler não espera.
+ *  • Itens lado a lado entram em onda curta (~0,1 s entre colunas), não em fila.
+ *  • No celular tudo é 20% mais rápido: a rolagem lá é mais rápida e a tela mostra menos de cada vez.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import type { Dica, Faixa, Membro, MembroId, OffsetsPorModo, Ponto, TrilhaCursor } from "./tipos";
+import type { Dica, Faixa, Membro, MembroId, Ponto, Tempo, TrilhaCursor } from "./tipos";
+
+export const GATILHO = { desktop: "0px 0px -18% 0px", mobile: "0px 0px -12% 0px" } as const;
+export const FATOR_MOBILE = 0.8;
 
 export const EQUIPE: Record<MembroId, Membro> = {
   marceneiro: { nome: "Marceneiro", cor: "#f59e0b" },
@@ -23,7 +36,7 @@ export const EQUIPE: Record<MembroId, Membro> = {
 
 export interface CoreografiaProjetos {
   cabecalho: {
-    livre: OffsetsPorModo;
+    tempo: Tempo;
     /** Rótulo pequeno acima do título (só aparece) */
     rotulo: Faixa;
     /** Janela em que as letras do título são digitadas */
@@ -34,7 +47,9 @@ export interface CoreografiaProjetos {
     filtros: Faixa;
   };
   cards: {
-    livre: OffsetsPorModo;
+    tempo: Tempo;
+    /** Atraso entre colunas da mesma fileira (s) */
+    passoColuna: number;
     /** Quem carrega o card de cada coluna (desktop) */
     quemPorColuna: readonly MembroId[];
     /** Tooltip só no primeiro card */
@@ -43,20 +58,19 @@ export interface CoreografiaProjetos {
 }
 
 export interface CoreografiaOficio {
-  palco: { alturaVh: number };
-  livre: OffsetsPorModo;
-  foto: { faixa: Faixa; quem: MembroId; dica: string; medida: { largura: number; altura: number } };
-  citacao: { faixa: Faixa; quem: MembroId; dica: string; desvio: { x: number; y: number; rotate: number } };
+  foto: { tempo: Tempo; quem: MembroId; dica: string; medida: { largura: number; altura: number } };
+  citacao: { tempo: Tempo; quem: MembroId; dica: string; desvio: { x: number; y: number; rotate: number } };
 }
 
 export interface CoreografiaMateriais {
-  livre: OffsetsPorModo;
+  /** Uma fileira inteira (copiar + colar nas outras vagas) */
+  tempo: Tempo;
   quem: MembroId;
   dicas: { copiar: string; colar: string };
 }
 
 export interface CoreografiaSimulador {
-  livre: OffsetsPorModo;
+  tempo: Tempo;
   quem: MembroId;
   dica: string;
   /** Recorte inicial do painel em % (quanto falta à direita e embaixo) */
@@ -64,9 +78,7 @@ export interface CoreografiaSimulador {
 }
 
 export interface CoreografiaDepoimentos {
-  palco: { alturaVh: number };
-  livre: OffsetsPorModo;
-  cards: readonly { faixa: Faixa; quem: MembroId; origem: Ponto; dica?: string }[];
+  cards: readonly { tempo: Tempo; quem: MembroId; origem: Ponto; dica?: string }[];
 }
 
 export interface Coreografia {
@@ -78,12 +90,13 @@ export interface Coreografia {
 }
 
 export const COREOGRAFIA: Coreografia = {
-  // Projetos: título digitado + cards arrastados e soltos na grade (sem sticky)
+  // Projetos: título digitado + cards arrastados e soltos na grade
   projetos: {
     cabecalho: {
-      livre: { desktop: ["start 0.92", "start 0.38"], mobile: ["start 0.9", "start 0.5"] },
-      rotulo: [0.08, 0.2],
-      digitacao: [0.2, 0.72],
+      // 2,4 s: clique no campo em ~0,4 s, título digitado em ~1,1 s (~26 letras/s), resto surge junto
+      tempo: { duracao: 3, atraso: 0 },
+      rotulo: [0.04, 0.14],
+      digitacao: [0.2, 0.68],
       cursor: {
         quem: "design",
         caminho: [
@@ -102,49 +115,58 @@ export const COREOGRAFIA: Coreografia = {
           { em: 0.8, x: 68, y: -58 },
           { em: 0.95, x: 80, y: -130 }
         ],
-        dicas: [{ de: 0.18, ate: 0.74, texto: "riscando o título…" }]
+        dicas: [{ de: 0.18, ate: 0.7, texto: "riscando o título…" }]
       },
-      texto: [0.68, 0.88],
-      filtros: [0.76, 0.96]
+      texto: [0.64, 0.84],
+      filtros: [0.72, 0.94]
     },
     cards: {
-      livre: { desktop: ["start 0.98", "start 0.4"], mobile: ["start 0.96", "start 0.62"] },
+      // 1,2 s por card: ~0,85 s carregando até a vaga + ~0,35 s soltando com quique.
+      // Cada fileira dispara quando aparece; colunas em onda de 0,12 s
+      tempo: { duracao: 1.7 },
+      passoColuna: 0.12,
       quemPorColuna: ["marceneiro", "design", "montagem"],
       dicaPrimeiro: { de: 0.58, ate: 0.94, texto: "encaixando…" }
     }
   },
 
-  // Como Trabalhamos: preso na tela — caixa desenhada na foto + ajuste fino da citação
+  // Como Trabalhamos (uma cena no desktop): a caixa é desenhada na foto e, logo antes
+  // de terminar, a citação é empurrada até encaixar. Total ≈ 2,75 s
   oficio: {
-    palco: { alturaVh: 190 },
-    livre: { desktop: ["start 0.9", "start 0.35"], mobile: ["start 0.9", "start 0.45"] },
-    foto: { faixa: [0.04, 0.52], quem: "design", dica: "tirando a medida…", medida: { largura: 60, altura: 75 } },
-    citacao: { faixa: [0.5, 0.93], quem: "acabamento", dica: "ajustando margem…", desvio: { x: -30, y: 24, rotate: -3 } }
+    // 1,6 s: chega e clica em ~0,3 s, arrasta a caixa por ~1 s, a foto termina de preencher
+    foto: { tempo: { duracao: 2}, quem: "design", dica: "tirando a medida…", medida: { largura: 60, altura: 75 } },
+    // Começa 0,25 s antes da foto acabar (vira um gesto contínuo, não uma fila); 1,4 s de ajuste fino
+    citacao: {
+      tempo: { duracao: 5, atraso: 1.35 },
+      quem: "acabamento",
+      dica: "ajustando margem…",
+      desvio: { x: -30, y: 24, rotate: -3 }
+    }
   },
 
-  // Materiais: o primeiro card de cada fileira é copiado e colado nos outros lugares
+  // Materiais: o primeiro card da fileira é copiado e colado nas outras vagas.
+  // 2 s por fileira: copia em ~0,3 s e cola uma vaga a cada ~0,35 s
   materiais: {
-    livre: { desktop: ["start 0.95", "start 0.4"], mobile: ["start 0.95", "start 0.6"] },
+    tempo: { duracao: 3 },
     quem: "marceneiro",
     dicas: { copiar: "copiando a lâmina…", colar: "colando…" }
   },
 
-  // Simulador: a caixa de resumo é puxada pela alça até o tamanho final
+  // Simulador: a caixa de resumo é puxada pela alça. 1,5 s: pega em ~0,25 s, puxa por ~1 s
   simulador: {
-    livre: { desktop: ["start 0.86", "start 0.42"], mobile: ["start 0.88", "start 0.55"] },
+    tempo: { duracao: 2 },
     quem: "montagem",
     dica: "ajustando a medida…",
     inicio: { desktop: { direita: 46, baixo: 56 }, mobile: { direita: 30, baixo: 40 } }
   },
 
-  // Depoimentos: preso na tela — cada card recebe uma "demão" a partir do clique
+  // Depoimentos (uma cena no desktop): uma demão por card, da esquerda para a direita.
+  // 1,3 s cada, começando a cada 0,35 s: as três se sobrepõem como uma onda. Total ≈ 2 s
   depoimentos: {
-    palco: { alturaVh: 170 },
-    livre: { desktop: ["start 0.92", "start 0.45"], mobile: ["start 0.92", "start 0.58"] },
     cards: [
-      { faixa: [0.04, 0.5], quem: "acabamento", origem: { x: 20, y: 24 }, dica: "passando a demão…" },
-      { faixa: [0.18, 0.66], quem: "marceneiro", origem: { x: 74, y: 30 } },
-      { faixa: [0.36, 0.86], quem: "design", origem: { x: 32, y: 72 }, dica: "última demão…" }
+      { tempo: { duracao: 1.5 }, quem: "acabamento", origem: { x: 20, y: 24 }, dica: "passando a demão…" },
+      { tempo: { duracao: 1.5, atraso: 0.35 }, quem: "marceneiro", origem: { x: 74, y: 30 } },
+      { tempo: { duracao: 1.5, atraso: 0.7 }, quem: "design", origem: { x: 32, y: 72 }, dica: "última demão…" }
     ]
   }
 };
