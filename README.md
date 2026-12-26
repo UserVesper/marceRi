@@ -2,7 +2,7 @@
 
 > Vitrine digital para marcenaria fina. Site estático, somente frontend.
 
-[Abrir o site](https://uservesper.github.io/marceRi/) ou ferrerlim.vercel.app
+[Abrir o site](https://uservesper.github.io/marceRi/) ou [ferrerlim.vercel.app](https://ferrerlim.vercel.app/)
 
 
 ## Stack
