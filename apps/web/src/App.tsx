@@ -1,16 +1,14 @@
 import { BotaoWhatsAppFlutuante } from "@/components/BotaoWhatsAppFlutuante";
 import { ProvedorConstrucao } from "@/construcao";
 import { SimuladorProvider } from "@/contexts/SimuladorContext";
-import { Depoimentos } from "@/sections/depoimentos/Depoimentos";
 import { Footer } from "@/sections/footer/Footer";
 import { Header } from "@/sections/header/Header";
 import { Hero } from "@/sections/hero/Hero";
-import { Materiais } from "@/sections/materiais/Materiais";
 import { Oficio } from "@/sections/oficio/Oficio";
 import { Projetos } from "@/sections/projetos/Projetos";
 import { Simulador } from "@/sections/simulador/Simulador";
 
-/** Página única do ateliê: só compõe as seções; cada uma cuida do próprio estado */
+/** Página única da marcenaria: só compõe as seções; cada uma cuida do próprio estado */
 export default function App() {
   return (
     <ProvedorConstrucao>
@@ -21,9 +19,7 @@ export default function App() {
           <Hero />
           <Projetos />
           <Oficio />
-          <Materiais />
           <Simulador />
-          <Depoimentos />
           <BotaoWhatsAppFlutuante />
           <Footer />
         </div>

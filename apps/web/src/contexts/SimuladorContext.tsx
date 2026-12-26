@@ -1,7 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
 import {
   CONFIGURACAO_INICIAL,
-  materialDoProjeto,
   TIPO_POR_CATEGORIA,
   type ConfiguracaoProjeto
 } from "@/data/simulador";
@@ -11,10 +10,8 @@ import type { ProjetoItem } from "@/types";
 interface SimuladorContexto {
   configuracao: ConfiguracaoProjeto;
   alterar: (campo: keyof ConfiguracaoProjeto, valor: string) => void;
-  /** "Personalizar esta peça": copia tipo e material do projeto e rola até o simulador */
+  /** "Personalizar esta peça": copia o tipo do projeto e rola até o simulador */
   configurarComProjeto: (projeto: ProjetoItem) => void;
-  /** "Configurar com este material" */
-  configurarComMaterial: (nome: string) => void;
 }
 
 const Contexto = createContext<SimuladorContexto | null>(null);
@@ -24,8 +21,8 @@ function irParaSimulador() {
 }
 
 /**
- * Configuração do simulador, compartilhada porque os modais de projeto e de
- * material a preenchem e os botões de WhatsApp a citam na mensagem.
+ * Configuração do simulador, compartilhada porque o modal de projeto
+ * a preenche e os botões de WhatsApp a citam na mensagem.
  */
 export function SimuladorProvider({ children }: { children: ReactNode }) {
   const [configuracao, setConfiguracao] = useState(CONFIGURACAO_INICIAL);
@@ -35,23 +32,13 @@ export function SimuladorProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const configurarComProjeto = useCallback((projeto: ProjetoItem) => {
-    const madeira = materialDoProjeto(projeto);
-    setConfiguracao((atual) => ({
-      ...atual,
-      tipo: TIPO_POR_CATEGORIA[projeto.categoria],
-      madeira: madeira ?? atual.madeira
-    }));
-    irParaSimulador();
-  }, []);
-
-  const configurarComMaterial = useCallback((nome: string) => {
-    setConfiguracao((atual) => ({ ...atual, madeira: nome }));
+    setConfiguracao((atual) => ({ ...atual, tipo: TIPO_POR_CATEGORIA[projeto.categoria] }));
     irParaSimulador();
   }, []);
 
   const valor = useMemo(
-    () => ({ configuracao, alterar, configurarComProjeto, configurarComMaterial }),
-    [configuracao, alterar, configurarComProjeto, configurarComMaterial]
+    () => ({ configuracao, alterar, configurarComProjeto }),
+    [configuracao, alterar, configurarComProjeto]
   );
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

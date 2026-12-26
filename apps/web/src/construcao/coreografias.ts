@@ -22,7 +22,7 @@
  *  • No celular tudo é 20% mais rápido: a rolagem lá é mais rápida e a tela mostra menos de cada vez.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-import type { Dica, Faixa, Membro, MembroId, Ponto, Tempo, TrilhaCursor } from "./tipos";
+import type { Dica, Faixa, Membro, MembroId, Tempo, TrilhaCursor } from "./tipos";
 
 export const GATILHO = { desktop: "0px 0px -18% 0px", mobile: "0px 0px -12% 0px" } as const;
 export const FATOR_MOBILE = 0.8;
@@ -62,13 +62,6 @@ export interface CoreografiaOficio {
   citacao: { tempo: Tempo; quem: MembroId; dica: string; desvio: { x: number; y: number; rotate: number } };
 }
 
-export interface CoreografiaMateriais {
-  /** Uma fileira inteira (copiar + colar nas outras vagas) */
-  tempo: Tempo;
-  quem: MembroId;
-  dicas: { copiar: string; colar: string };
-}
-
 export interface CoreografiaSimulador {
   tempo: Tempo;
   quem: MembroId;
@@ -77,16 +70,10 @@ export interface CoreografiaSimulador {
   inicio: { desktop: { direita: number; baixo: number }; mobile: { direita: number; baixo: number } };
 }
 
-export interface CoreografiaDepoimentos {
-  cards: readonly { tempo: Tempo; quem: MembroId; origem: Ponto; dica?: string }[];
-}
-
 export interface Coreografia {
   projetos: CoreografiaProjetos;
   oficio: CoreografiaOficio;
-  materiais: CoreografiaMateriais;
   simulador: CoreografiaSimulador;
-  depoimentos: CoreografiaDepoimentos;
 }
 
 export const COREOGRAFIA: Coreografia = {
@@ -144,29 +131,11 @@ export const COREOGRAFIA: Coreografia = {
     }
   },
 
-  // Materiais: o primeiro card da fileira é copiado e colado nas outras vagas.
-  // 2 s por fileira: copia em ~0,3 s e cola uma vaga a cada ~0,35 s
-  materiais: {
-    tempo: { duracao: 3 },
-    quem: "marceneiro",
-    dicas: { copiar: "copiando a lâmina…", colar: "colando…" }
-  },
-
   // Simulador: a caixa de resumo é puxada pela alça. 1,5 s: pega em ~0,25 s, puxa por ~1 s
   simulador: {
     tempo: { duracao: 2 },
     quem: "montagem",
     dica: "ajustando a medida…",
     inicio: { desktop: { direita: 46, baixo: 56 }, mobile: { direita: 30, baixo: 40 } }
-  },
-
-  // Depoimentos (uma cena no desktop): uma demão por card, da esquerda para a direita.
-  // 1,3 s cada, começando a cada 0,35 s: as três se sobrepõem como uma onda. Total ≈ 2 s
-  depoimentos: {
-    cards: [
-      { tempo: { duracao: 1.5 }, quem: "acabamento", origem: { x: 20, y: 24 }, dica: "passando a demão…" },
-      { tempo: { duracao: 1.5, atraso: 0.35 }, quem: "marceneiro", origem: { x: 74, y: 30 } },
-      { tempo: { duracao: 1.5, atraso: 0.7 }, quem: "design", origem: { x: 32, y: 72 }, dica: "última demão…" }
-    ]
   }
 };

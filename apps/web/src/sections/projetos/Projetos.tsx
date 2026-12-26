@@ -40,14 +40,14 @@ export function Projetos() {
               </span>
             </Surgir>
             <TituloDigitado
-              texto="Projetos Realizados pelo Ateliê"
+              texto="Projetos Realizados pela Marcenaria"
               faixa={COREOGRAFIA.projetos.cabecalho.digitacao}
               cursor={COREOGRAFIA.projetos.cabecalho.cursor}
               className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]"
             />
             <Surgir faixa={COREOGRAFIA.projetos.cabecalho.texto}>
               <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
-                De cozinhas planejadas em MDF a peças em madeira maciça: cada projeto é desenhado para o espaço e a
+                De cozinhas planejadas a banheiros sob medida: cada projeto é desenhado para o espaço e a
                 rotina de quem vai usar.
               </p>
             </Surgir>

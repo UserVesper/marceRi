@@ -9,7 +9,7 @@ export function Footer() {
           <LogoFerrerlim className="w-9 h-9" />
           <div>
             <span className="font-serif text-xl font-bold tracking-tight text-stone-100">FERRERLIM</span>
-            <p className="text-xs text-stone-400 mt-0.5">Móveis Planejados em MDF &bull; Madeira Maciça Certificada</p>
+            <p className="text-xs text-stone-400 mt-0.5">Móveis Planejados em MDF</p>
           </div>
         </div>
 

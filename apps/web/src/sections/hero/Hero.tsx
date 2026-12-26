@@ -4,7 +4,7 @@ import { IconWhatsApp } from "@/components/icons";
 import { useContatoWhatsApp } from "@/contexts/SimuladorContext";
 import { usePreferenciasMovimento } from "@/hooks/usePreferenciasMovimento";
 import { EASE_OUT, SPRING_SNAPPY } from "@/lib/motion";
-import { HeroRevealImage } from "./HeroRevealImage";
+import { HeroCartaVirante } from "./HeroCartaVirante";
 
 /** Hero com entrada coreografada por hierarquia (Lead, Support, Decoration) */
 export function Hero() {
@@ -62,7 +62,7 @@ export function Hero() {
             className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full text-xs font-mono text-amber-400 bg-amber-500/10 border border-amber-500/25"
           >
             <span className="w-2 h-2 rounded-full bg-amber-400 opacity-80" aria-hidden="true" />
-            <span>Móveis Planejados &bull; MDF & Madeira Maciça</span>
+            <span>Móveis Planejados &bull; MDF sob Medida</span>
           </motion.div>
 
           {/* Título (Lead): conduz o movimento */}
@@ -93,9 +93,8 @@ export function Hero() {
             transition={{ duration: 0.48, delay: reduced ? 0 : 0.07, ease: EASE_OUT }}
             className="text-base sm:text-lg text-stone-300 max-w-xl leading-relaxed font-light"
           >
-            No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, fazemos cozinhas,
-            dormitórios, closets, home office, banheiros e peças de destaque. Trabalhamos com MDF de alta qualidade em
-            todos os acabamentos e com madeira maciça, sempre com projeto 3D e montagem pela nossa equipe.
+            Na marcenaria <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, fazemos cozinhas,
+            dormitórios, closets, home office, banheiros. Trabalhamos com MDF de alta qualidade, sempre com projeto sob medida e montagem pela nossa equipe.
           </motion.p>
 
           {/* CTAs (Support) */}
@@ -141,7 +140,7 @@ export function Hero() {
             </div>
             <div>
               <span className="block text-2xl font-bold font-serif text-stone-100">MDF</span>
-              <span className="text-xs text-stone-400">& Madeira Maciça</span>
+              <span className="text-xs text-stone-400">de Alta Qualidade</span>
             </div>
             <div>
               <span className="block text-2xl font-bold font-serif text-stone-100">Vitalícia</span>
@@ -149,12 +148,12 @@ export function Hero() {
             </div>
             <div>
               <span className="block text-2xl font-bold font-serif text-stone-100">São Paulo</span>
-              <span className="text-xs text-stone-400">Ateliê Próprio</span>
+              <span className="text-xs text-stone-400">Marcenaria Própria</span>
             </div>
           </motion.div>
         </div>
 
-        {/* Coluna da Fotografia com efeito Reveal (madeira bruta -> refinada) */}
+        {/* Coluna da Fotografia (móvel sorteado, com o reveal no verso) */}
         <motion.div
           variants={heroImageVariants}
           initial="hidden"
@@ -162,7 +161,7 @@ export function Hero() {
           transition={{ duration: 0.55, delay: reduced ? 0 : 0.08, ease: EASE_OUT }}
           className="lg:col-span-5 relative"
         >
-          <HeroRevealImage />
+          <HeroCartaVirante />
         </motion.div>
       </div>
     </section>

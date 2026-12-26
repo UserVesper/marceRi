@@ -1,3 +1,4 @@
+import oficioImg from "@/assets/oficio.jpg";
 import { AjusteFino, CaixaDesenhada, Cena, COREOGRAFIA, EntradaTradicional } from "@/construcao";
 import { PILARES_OFICIO } from "@/data/oficio";
 
@@ -7,7 +8,7 @@ export function Oficio() {
     <section id="oficio" className="py-28 px-6 bg-[#12100d] border-y border-white/[0.06]">
       <Cena tempos={[COREOGRAFIA.oficio.foto.tempo, COREOGRAFIA.oficio.citacao.tempo]}>
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
-          {/* Fotografia do Ateliê: o cursor desenha a caixa e a foto preenche */}
+          {/* Fotografia da Marcenaria: o cursor desenha a caixa e a foto preenche */}
           <div className="lg:col-span-5 relative">
             <CaixaDesenhada
               tempo={COREOGRAFIA.oficio.foto.tempo}
@@ -17,9 +18,9 @@ export function Oficio() {
             >
               <div className="aspect-[4/5] rounded-3xl overflow-hidden border border-white/[0.1] shadow-2xl">
                 <img
-                  src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80"
-                  alt="Ferramentas tradicionais de marcenaria de alta precisão no ateliê Ferrerlim"
-                  className="w-full h-full object-cover"
+                  src={oficioImg}
+                  alt="Painel com estante e rack suspenso em MDF amadeirado e off-white"
+                  className="w-full h-full object-cover object-[75%_center]"
                 />
               </div>
             </CaixaDesenhada>
@@ -34,11 +35,11 @@ export function Oficio() {
             >
               <div className="p-6 rounded-2xl bg-[#1b1814] border border-amber-500/30 shadow-2xl">
                 <p className="font-serif italic text-amber-200/90 text-sm leading-relaxed">
-                  &ldquo;Móvel bom é o que se encaixa no espaço e na rotina de quem usa, seja em MDF ou em madeira
-                  maciça.&rdquo;
+                  &ldquo;Móvel bom é o que se encaixa no espaço e na rotina de quem usa, com cada detalhe
+                  bem acabado.&rdquo;
                 </p>
                 <span className="text-xs font-mono text-stone-400 mt-2 block font-normal">
-                  &mdash; Rodrigo Ferrerlim, Ateliê
+                  &mdash; Rodrigo Ferrerlim, Marcenaria
                 </span>
               </div>
             </AjusteFino>
@@ -52,13 +53,11 @@ export function Oficio() {
                 Como Trabalhamos
               </span>
               <h2 className="text-3xl sm:text-4xl font-serif font-bold text-stone-100 tracking-[-0.02em]">
-                Do Projeto 3D à Montagem, Tudo Feito por Nós
+                Do Projeto à Montagem, Tudo Feito por Nós
               </h2>
               <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-light">
-                No ateliê <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, cada projeto começa com
-                medição técnica no local e um projeto 3D aprovado por você. Escolhemos o material certo para cada uso:
-                MDF para armários e planejados, MDF resistente à umidade para áreas molhadas e madeira maciça para peças
-                que pedem esse caráter.
+                Na marcenaria <strong className="text-stone-100 font-semibold">Ferrerlim</strong>, cada projeto começa com
+                medição técnica no local e um projeto aprovado por você.
               </p>
             </div>
 

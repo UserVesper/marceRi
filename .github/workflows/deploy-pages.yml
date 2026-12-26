@@ -38,9 +38,6 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build shared package
-        run: pnpm --filter @marceri/shared build
-
       - name: Build frontend
         run: pnpm --filter @marceri/web build
         env:

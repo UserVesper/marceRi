@@ -7,7 +7,7 @@ import { EASE_OUT } from "@/lib/motion";
 /** Resumo em tempo real: cada valor troca com um fade curto */
 export function ResumoSimulacao() {
   const { reduced } = usePreferenciasMovimento();
-  const { tipo, madeira, dimensao, acabamento } = useSimulador().configuracao;
+  const { tipo, dimensao } = useSimulador().configuracao;
 
   return (
     <>
@@ -39,9 +39,7 @@ export function ResumoSimulacao() {
         painelClassName="space-y-3 p-4 rounded-2xl bg-[#12100d] border border-white/[0.06] text-xs"
       >
         {[
-          { label: "Madeira:", value: madeira },
-          { label: "Dimensão:", value: dimensao },
-          { label: "Acabamento:", value: acabamento }
+          { label: "Dimensão:", value: dimensao }
         ].map((row) => (
           <div key={row.label} className="flex justify-between py-1 border-b border-white/[0.04] gap-4">
             <span className="text-stone-400 shrink-0">{row.label}</span>
@@ -59,10 +57,6 @@ export function ResumoSimulacao() {
             </AnimatePresence>
           </div>
         ))}
-        <div className="flex justify-between py-1">
-          <span className="text-stone-400">Tempo de Ateliê:</span>
-          <span className="text-amber-400 font-semibold font-mono">4 a 6 semanas</span>
-        </div>
       </RedimensionarPainel>
     </>
   );

@@ -41,7 +41,8 @@ export function HeroRevealImage() {
 
     const paint = () => {
       if (!img.complete || !img.naturalWidth) return;
-      const { width, height } = container.getBoundingClientRect();
+      // clientWidth/Height não são afetados pelo giro do card
+      const { clientWidth: width, clientHeight: height } = container;
       const dpr = window.devicePixelRatio || 1;
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
@@ -163,7 +164,7 @@ export function HeroRevealImage() {
       {/* Orientação de interação discreta */}
       {useSpotlight ? (
         <div
-          className={`absolute top-5 left-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono bg-[#0d0c0a]/80 backdrop-blur-md text-amber-300 border border-amber-500/25 pointer-events-none transition-[opacity,transform] duration-300 ease-[var(--ease-out)] ${
+          className={`absolute top-5 left-5 max-w-[calc(100%-9rem)] inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-[10px] font-mono bg-[#0d0c0a]/80 backdrop-blur-md text-amber-300 border border-amber-500/25 pointer-events-none transition-[opacity,transform] duration-300 ease-[var(--ease-out)] ${
             isHovering ? "opacity-0 -translate-y-1" : "opacity-100 translate-y-0"
           }`}
         >
@@ -177,14 +178,14 @@ export function HeroRevealImage() {
             e.stopPropagation();
             toggleTap();
           }}
-          className="absolute top-5 left-5 inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md text-amber-300 border border-amber-500/30 active:scale-[0.97] transition-transform duration-150"
+          className="absolute top-5 left-5 max-w-[calc(100%-9rem)] text-left inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[11px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md text-amber-300 border border-amber-500/30 active:scale-[0.97] transition-transform duration-150"
         >
           <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
           {tapRevealed ? "Ver madeira bruta" : "Toque para revelar acabamento"}
         </button>
       )}
 
-      {/* Tag Flutuante do Ateliê */}
+      {/* Tag Flutuante da Marcenaria */}
       <div className="absolute bottom-6 left-6 right-6 p-4 rounded-2xl bg-[#161411]/88 backdrop-blur-md border border-white/[0.1] shadow-xl pointer-events-none">
         <div className="flex items-center justify-between mb-1">
           <span className="relative h-4 flex-1 overflow-hidden text-[10px] font-mono uppercase tracking-widest text-amber-400 font-semibold">
@@ -197,14 +198,13 @@ export function HeroRevealImage() {
                 exit={reduced ? { opacity: 0 } : { opacity: 0, y: -8, filter: "blur(2px)" }}
                 transition={{ duration: 0.22, ease: EASE_OUT }}
               >
-                {revealed ? "Acabamento Acetinado" : "Matéria-Prima Bruta"}
+                {revealed ? "Móvel Acabado" : "Matéria-Prima Bruta"}
               </motion.span>
             </AnimatePresence>
           </span>
-          <span className="text-[10px] font-mono text-stone-400">DOF 2026</span>
         </div>
-        <p className="font-serif font-bold text-stone-100 text-base">Da Tora ao Móvel de Autor</p>
-        <p className="text-xs text-stone-400 mt-1">Plaina manual &bull; Óleo de tungue &bull; Cera de abelha pura</p>
+        <p className="font-serif font-bold text-stone-100 text-base">Do Projeto ao Móvel Pronto</p>
+        <p className="text-xs text-stone-400 mt-1">Corte preciso &bull; Montagem própria</p>
       </div>
     </div>
   );

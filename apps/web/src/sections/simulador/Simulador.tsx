@@ -1,11 +1,11 @@
 import { FadeInSection } from "@/components/FadeInSection";
 import { useSimulador } from "@/contexts/SimuladorContext";
-import { ACABAMENTOS, DIMENSOES, MATERIAIS_SIMULADOR, TIPOS_MOVEL } from "@/data/simulador";
+import { DIMENSOES, TIPOS_MOVEL } from "@/data/simulador";
 import { FormularioOrcamento } from "./FormularioOrcamento";
 import { ResumoSimulacao } from "./ResumoSimulacao";
 import { SeletorOpcoes } from "./SeletorOpcoes";
 
-/** Simulador de projeto sob medida: 4 etapas, resumo em tempo real e pedido de orçamento */
+/** Simulador de projeto sob medida: 2 etapas, resumo em tempo real e pedido de orçamento */
 export function Simulador() {
   const { configuracao, alterar } = useSimulador();
 
@@ -20,7 +20,7 @@ export function Simulador() {
             Planeje Seu Móvel Sob Medida
           </h2>
           <p className="text-stone-400 mt-3 text-sm sm:text-base leading-relaxed">
-            Selecione os parâmetros fundamentais para receber uma estimativa técnica detalhada e cronograma do ateliê.
+            Selecione os parâmetros fundamentais e peça seu orçamento direto pelo WhatsApp.
           </p>
         </FadeInSection>
 
@@ -35,25 +35,11 @@ export function Simulador() {
               gradeClassName="grid-cols-2 sm:grid-cols-4"
             />
             <SeletorOpcoes
-              titulo="2. Material"
-              opcoes={MATERIAIS_SIMULADOR}
-              valor={configuracao.madeira}
-              aoSelecionar={(v) => alterar("madeira", v)}
-              gradeClassName="grid-cols-2 sm:grid-cols-4"
-            />
-            <SeletorOpcoes
-              titulo="3. Escala & Dimensões Estimadas"
+              titulo="2. Escala & Dimensões Estimadas"
               opcoes={DIMENSOES}
               valor={configuracao.dimensao}
               aoSelecionar={(v) => alterar("dimensao", v)}
               gradeClassName="grid-cols-1 sm:grid-cols-3"
-            />
-            <SeletorOpcoes
-              titulo="4. Tipo de Acabamento"
-              opcoes={ACABAMENTOS}
-              valor={configuracao.acabamento}
-              aoSelecionar={(v) => alterar("acabamento", v)}
-              gradeClassName="grid-cols-1 sm:grid-cols-2"
             />
           </div>
 

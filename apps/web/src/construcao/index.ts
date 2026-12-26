@@ -7,7 +7,5 @@ export { BlocoConstrucao, Surgir, TituloDigitado } from "./efeitos/Texto";
 export { CaixaDesenhada } from "./efeitos/CaixaDesenhada";
 export { AjusteFino } from "./efeitos/AjusteFino";
 export { SoltarNaGrade } from "./efeitos/SoltarNaGrade";
-export { CopiarColar } from "./efeitos/CopiarColar";
 export { RedimensionarPainel } from "./efeitos/RedimensionarPainel";
-export { PinturaCard } from "./efeitos/PinturaCard";
 export type * from "./tipos";

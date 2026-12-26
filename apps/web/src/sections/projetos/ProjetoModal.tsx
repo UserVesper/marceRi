@@ -34,6 +34,12 @@ function DetalhesProjeto({ projeto, aoFechar, aoPersonalizar }: ProjetoModalProp
   const { hoverScale } = usePreferenciasMovimento();
   const [foto, setFoto] = useState(projeto.imagemCapa);
 
+  const especificacoes = [
+    ["Madeira Empregada", projeto.madeiraPrincipal],
+    ["Dimensões", projeto.dimensoes],
+    ["Acabamento & Cura", projeto.acabamento]
+  ].filter(([, valor]) => valor);
+
   return (
     <>
       {/* Botão Fechar */}
@@ -57,7 +63,7 @@ function DetalhesProjeto({ projeto, aoFechar, aoPersonalizar }: ProjetoModalProp
             animate={{ opacity: 1 }}
             exit={{ opacity: 0, transition: { duration: 0.2, delay: 0.1 } }}
             transition={{ duration: 0.24, ease: EASE_OUT }}
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-contain"
           />
         </AnimatePresence>
         <div className="absolute inset-0 bg-gradient-to-t from-[#151310] via-transparent to-transparent opacity-50 pointer-events-none" />
@@ -85,7 +91,8 @@ function DetalhesProjeto({ projeto, aoFechar, aoPersonalizar }: ProjetoModalProp
         <div>
           <div className="flex items-center gap-3 mb-1.5">
             <span className="text-xs font-mono uppercase tracking-widest text-amber-400 font-semibold">
-              {projeto.categoriaNome} &bull; Ano {projeto.ano}
+              {projeto.categoriaNome}
+              {projeto.ano && <> &bull; Ano {projeto.ano}</>}
             </span>
             <span className="text-xs font-mono text-stone-400">Ferrerlim #{projeto.id}</span>
           </div>
@@ -94,45 +101,35 @@ function DetalhesProjeto({ projeto, aoFechar, aoPersonalizar }: ProjetoModalProp
 
         <p className="text-stone-300 text-sm sm:text-base leading-relaxed font-light">{projeto.descricaoCompleta}</p>
 
-        {/* Grid de Especificações */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-2xl bg-[#1a1714] border border-white/[0.08]">
-          <div>
-            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-wider block">
-              Madeira Empregada
-            </span>
-            <span className="text-sm font-semibold text-stone-100 mt-1 block">{projeto.madeiraPrincipal}</span>
+        {/* Grid de Especificações: só o que foi informado sobre a obra */}
+        {especificacoes.length > 0 && (
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-2xl bg-[#1a1714] border border-white/[0.08]">
+            {especificacoes.map(([rotulo, valor]) => (
+              <div key={rotulo}>
+                <span className="text-[10px] font-mono text-stone-400 uppercase tracking-wider block">{rotulo}</span>
+                <span className="text-sm font-semibold text-stone-100 mt-1 block">{valor}</span>
+              </div>
+            ))}
           </div>
-          <div>
-            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-wider block">Dimensões</span>
-            <span className="text-sm font-semibold text-stone-100 mt-1 block">{projeto.dimensoes}</span>
-          </div>
-          <div>
-            <span className="text-[10px] font-mono text-stone-400 uppercase tracking-wider block">
-              Acabamento & Cura
-            </span>
-            <span className="text-sm font-semibold text-stone-100 mt-1 block">{projeto.acabamento}</span>
-          </div>
-        </div>
+        )}
 
         {/* Destaque do Ofício */}
-        <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
-          <IconShield className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-          <div>
-            <span className="text-xs font-mono uppercase tracking-wide text-amber-300 font-semibold block">
-              Encaixe Estrutural Manual
-            </span>
-            <p className="text-xs text-stone-300 mt-0.5">
-              {projeto.tipoEncaixe} &mdash; {projeto.detalheArtesanal}
-            </p>
+        {(projeto.tipoEncaixe || projeto.detalheArtesanal) && (
+          <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-3">
+            <IconShield className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <span className="text-xs font-mono uppercase tracking-wide text-amber-300 font-semibold block">
+                Encaixe Estrutural Manual
+              </span>
+              <p className="text-xs text-stone-300 mt-0.5">
+                {[projeto.tipoEncaixe, projeto.detalheArtesanal].filter(Boolean).join(" — ")}
+              </p>
+            </div>
           </div>
-        </div>
+        )}
 
         {/* Ações do Modal */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-white/[0.08]">
-          <span className="text-xs text-stone-400">
-            Tempo estimado de produção: <strong className="text-stone-200">{projeto.tempoProducao}</strong>
-          </span>
-
+        <div className="flex justify-end pt-4 border-t border-white/[0.08]">
           <div className="flex items-center gap-3 w-full sm:w-auto">
             <motion.button
               onClick={() => aoPersonalizar(projeto)}

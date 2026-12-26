@@ -7,11 +7,17 @@ export function abrirWhatsApp(texto: string) {
 }
 
 /** Mensagem dos botões gerais (hero, menu, botão flutuante) */
-export function mensagemInteresse({ tipo, madeira, dimensao }: ConfiguracaoProjeto): string {
-  return `Olá, Ateliê Ferrerlim! Gostaria de conversar sobre um projeto sob medida de ${tipo} em ${madeira} (${dimensao}).`;
+export function mensagemInteresse({ tipo, dimensao }: ConfiguracaoProjeto): string {
+  return `Olá, Marcenaria Ferrerlim! Gostaria de conversar sobre um projeto sob medida de ${tipo} (${dimensao}).`;
 }
 
-/** Mensagem com a simulação completa */
-export function mensagemSimulacao({ tipo, madeira, dimensao, acabamento }: ConfiguracaoProjeto): string {
-  return `Olá, Ateliê Ferrerlim! Simulei no site um projeto de ${tipo} em ${madeira} (${dimensao}) com acabamento em ${acabamento}. Gostaria de orçar com vocês!`;
+/** Mensagem com a simulação completa e o que o cliente escreveu */
+export function mensagemSimulacao(
+  { tipo, dimensao }: ConfiguracaoProjeto,
+  { nome, observacoes }: { nome: string; observacoes: string }
+): string {
+  const apresentacao = nome.trim() ? ` Meu nome é ${nome.trim()}.` : "";
+  const notas = observacoes.trim() ? `
+Observações: ${observacoes.trim()}` : "";
+  return `Olá, Marcenaria Ferrerlim!${apresentacao} Simulei no site um projeto de ${tipo} (${dimensao}). Gostaria de orçar com vocês!${notas}`;
 }

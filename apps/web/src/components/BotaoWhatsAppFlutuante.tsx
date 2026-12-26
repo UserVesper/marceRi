@@ -19,7 +19,7 @@ export function BotaoWhatsAppFlutuante() {
       aria-label="Falar com o Marceneiro no WhatsApp"
     >
       <IconWhatsApp className="w-5 h-5" />
-      <span className="hidden sm:inline-block text-xs font-bold tracking-wide">Ateliê Online</span>
+      <span className="hidden sm:inline-block text-xs font-bold tracking-wide">Marcenaria Online</span>
     </motion.button>
   );
 }

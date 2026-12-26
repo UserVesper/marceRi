@@ -17,9 +17,11 @@ export function ProjetoCard({ projeto, aoAbrir }: { projeto: ProjetoItem; aoAbri
             className="w-full h-full object-cover hover-card-zoom transition-transform duration-350 ease-out will-change-transform"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#14120f] via-transparent to-transparent opacity-60 group-hover:opacity-30 transition-opacity duration-200" />
-          <span className="absolute top-3.5 right-3.5 text-[10px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md px-2.5 py-1 rounded-md text-amber-400 border border-white/[0.08]">
-            {projeto.ano}
-          </span>
+          {projeto.ano && (
+            <span className="absolute top-3.5 right-3.5 text-[10px] font-mono bg-[#0d0c0a]/85 backdrop-blur-md px-2.5 py-1 rounded-md text-amber-400 border border-white/[0.08]">
+              {projeto.ano}
+            </span>
+          )}
         </div>
 
         {/* Detalhes do Card */}
@@ -39,7 +41,7 @@ export function ProjetoCard({ projeto, aoAbrir }: { projeto: ProjetoItem; aoAbri
       {/* Rodapé do Card com Meta */}
       <div className="px-6 pb-6 pt-3 border-t border-white/[0.06] flex items-center justify-between text-xs text-stone-400">
         <span className="truncate max-w-[200px] text-stone-300 font-medium">
-          {projeto.madeiraPrincipal.split("&")[0]}
+          {projeto.madeiraPrincipal?.split("&")[0]}
         </span>
         <span className="text-amber-400 font-semibold flex items-center gap-1 group-hover:translate-x-1 transition-transform duration-200 ease-out">
           Examinar <IconArrowRight className="w-3.5 h-3.5" />

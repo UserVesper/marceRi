@@ -1,7 +1,7 @@
-// Configurações de contato do ateliê
+// Configurações de contato da marcenaria
 export const CONTATO_ATELIE = {
   telefone: "(11) 94071-0139",
-  email: "contato@ferrerlim.com.br",
+  email: "ricoferreiralima@gmail.com",
   cidade: "São Paulo — SP (Visitas sob agendamento prévio)",
   get whatsappLink(): string {
     const digitos = this.telefone.replace(/\D/g, "");
